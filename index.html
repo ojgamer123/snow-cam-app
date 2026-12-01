@@ -1,0 +1,575 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Colorado Snow Cams</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Archivo:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: trail-sign header, "my passes" picker, conditions-ranked resort cards with cams tucked inside */
+:root{
+  --bg:#eef2f5; --surface:#ffffff; --ink:#14212b; --muted:#5a6b78; --line:#d5dde3; --chip:#e2eaf0;
+  --accent:#1f5f8b; --stake:#c2410c; --good:#15803d; --warn:#b45309; --bad:#b91c1c; --closed:#64748b;
+  --epic:#c2410c; --epiclocal:#ea580c; --summit:#d97706; --ikon:#1d4ed8; --ikonbase:#3b82f6; --mc:#0f766e; --indy:#7c3aed; --gems:#be185d; --power:#a16207; --none:#475569;
+  --display:"Barlow Condensed","Arial Narrow",sans-serif; --body:"Archivo",system-ui,sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0d151c; --surface:#16222c; --ink:#e6edf2; --muted:#93a4b1; --line:#26343f; --chip:#1f2e3a;
+  --accent:#6cb4e4; --stake:#fb923c; --good:#4ade80; --warn:#fbbf24; --bad:#f87171; --closed:#94a3b8;
+  --epic:#fb923c; --epiclocal:#fdba74; --summit:#fbbf24; --ikon:#7aa2ff; --ikonbase:#93c5fd; --mc:#2dd4bf; --indy:#b794f6; --gems:#f472b6; --power:#eab308; --none:#94a3b8;
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0d151c; --surface:#16222c; --ink:#e6edf2; --muted:#93a4b1; --line:#26343f; --chip:#1f2e3a;
+  --accent:#6cb4e4; --stake:#fb923c; --good:#4ade80; --warn:#fbbf24; --bad:#f87171; --closed:#94a3b8;
+  --epic:#fb923c; --epiclocal:#fdba74; --summit:#fbbf24; --ikon:#7aa2ff; --ikonbase:#93c5fd; --mc:#2dd4bf; --indy:#b794f6; --gems:#f472b6; --power:#eab308; --none:#94a3b8;
+  color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:24px 48px}
+header{display:flex;flex-wrap:wrap;gap:12px 32px;align-items:flex-end;justify-content:space-between;border-bottom:2px solid var(--ink);padding-bottom:16px}
+h1{font-family:var(--display);font-size:clamp(2.3rem,6vw,3.4rem);line-height:.95;margin:0;text-transform:uppercase;letter-spacing:.01em}
+.asof{font-family:var(--mono);font-size:.78rem;color:var(--muted);margin-top:6px}
+.stats{display:flex;gap:22px;font-family:var(--mono);font-size:.75rem;color:var(--muted)}
+.stats b{display:block;font-family:var(--display);font-size:1.9rem;color:var(--ink);line-height:1}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;margin-top:18px}
+.panel h2{font-family:var(--display);font-size:1.4rem;text-transform:uppercase;margin:0 0 4px;letter-spacing:.02em}
+.panel p.hint{margin:0 0 12px;color:var(--muted);font-size:.88rem}
+.pass-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
+.pass{display:flex;align-items:center;gap:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:10px;border-radius:10px;cursor:pointer;font:inherit;text-align:left;min-width:0}
+.pass[aria-pressed="true"]{border-color:var(--c);background:color-mix(in srgb,var(--c) 12%,var(--surface))}
+.badge{flex:none;width:42px;height:42px;border-radius:9px;background:var(--c);color:var(--surface);display:grid;place-items:center;font:700 .82rem/1 var(--display);letter-spacing:.04em;text-transform:uppercase;text-align:center}
+.pass .nm{font-weight:600;font-size:.88rem;line-height:1.2}
+.pass .ct{font-family:var(--mono);font-size:.72rem;color:var(--muted)}
+.pass .ck{margin-left:auto;width:18px;height:18px;border-radius:5px;border:1.5px solid var(--line);flex:none;display:grid;place-items:center}
+.pass[aria-pressed="true"] .ck{background:var(--c);border-color:var(--c)}
+.pass[aria-pressed="true"] .ck::after{content:"";width:8px;height:5px;border:2px solid var(--surface);border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
+.bar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-top:18px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--surface)}
+.seg button{border:0;background:none;color:var(--ink);padding:8px 12px;font:600 .84rem var(--body);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.search{flex:1 1 220px;max-width:340px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit}
+.toggle{display:inline-flex;gap:6px;align-items:center;font-size:.85rem;color:var(--muted);cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.view-title{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin:26px 0 12px}
+.view-title h2{font-family:var(--display);font-size:1.9rem;text-transform:uppercase;margin:0}
+.view-title span{color:var(--muted);font-size:.9rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.card.closed{opacity:.86}
+.top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.rank{font-family:var(--mono);font-size:.72rem;color:var(--muted)}
+.card h3{font-family:var(--display);font-size:1.55rem;margin:0;line-height:1}
+.region{font-size:.74rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-top:3px}
+.status{flex:none;font:600 .72rem var(--body);text-transform:uppercase;letter-spacing:.06em;padding:4px 8px;border-radius:999px;border:1.5px solid currentColor}
+.status.open{color:var(--good)} .status.closed{color:var(--closed)} .status.unk{color:var(--muted);border-style:dashed}
+.metrics{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:end}
+.snow{grid-row:span 2;font-family:var(--display);font-size:3rem;line-height:.85;font-variant-numeric:tabular-nums}
+.snow small{font-size:1rem;margin-left:2px}
+.snowlbl{font-size:.7rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);grid-column:1}
+.facts{grid-column:2;grid-row:1/span 3;display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;font-size:.82rem}
+.facts div{display:flex;flex-direction:column;min-width:0}
+.facts b{font-family:var(--mono);font-size:.9rem;font-variant-numeric:tabular-nums}
+.facts span{color:var(--muted);font-size:.72rem;text-transform:uppercase;letter-spacing:.05em}
+.meter{height:5px;background:var(--chip);border-radius:3px;overflow:hidden;margin-top:3px}
+.meter i{display:block;height:100%;background:var(--accent)}
+.crowd{display:flex;align-items:center;gap:8px;font-size:.84rem}
+.crowd .dots{display:flex;gap:3px}
+.crowd .dots i{width:14px;height:8px;border-radius:2px;background:var(--chip)}
+.crowd.l1 .dots i:nth-child(-n+1){background:var(--good)}
+.crowd.l2 .dots i:nth-child(-n+2){background:var(--warn)}
+.crowd.l3 .dots i:nth-child(-n+3){background:var(--bad)}
+.crowd em{color:var(--muted);font-style:normal;font-size:.75rem}
+.tags{display:flex;flex-wrap:wrap;gap:5px}
+.tag{font:600 .7rem var(--body);padding:3px 7px;border-radius:4px;background:var(--chip);border-left:3px solid var(--c)}
+.tag.mine{background:color-mix(in srgb,var(--c) 18%,var(--surface))}
+.access{font-size:.8rem;color:var(--muted)}
+details{border-top:1px solid var(--line);padding-top:8px}
+summary{cursor:pointer;font-weight:600;font-size:.86rem;list-style:none;display:flex;justify-content:space-between}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-family:var(--mono);color:var(--muted)}
+details[open] summary::after{content:"−"}
+ul.cams{list-style:none;margin:8px 0 0;padding:0}
+ul.cams li{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px dashed var(--line);font-size:.86rem}
+.ico{width:15px;height:15px;flex:none;color:var(--muted)}
+li.stake{font-weight:600} li.stake .ico{color:var(--stake)}
+.go{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;border-radius:8px;background:var(--ink);color:var(--bg);text-decoration:none;font-weight:600;font-size:.88rem;margin-top:auto}
+.go small{font-weight:400;opacity:.75;font-size:.74rem}
+.go.soft{background:var(--chip);color:var(--ink)}
+.wx{margin-top:18px;display:grid;grid-template-columns:auto 1fr;gap:4px 16px;align-items:start;background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:12px;padding:14px 16px}
+.wx svg{grid-row:span 3;width:40px;height:40px;color:var(--accent)}
+.wx h2{margin:0;font-family:var(--display);font-size:1.35rem;text-transform:uppercase;letter-spacing:.02em}
+.wx p{margin:0;font-size:.88rem;max-width:80ch} .wx p.sp{color:var(--muted);font-size:.8rem}
+.qual{display:grid;gap:4px;font-size:.82rem;background:var(--bg);border-radius:8px;padding:9px 10px}
+.qual .row{display:flex;gap:8px;align-items:baseline}
+.qual .k{flex:none;width:86px;color:var(--muted);font-size:.7rem;text-transform:uppercase;letter-spacing:.05em}
+.qual .rain{color:var(--warn);font-weight:600}
+.qual em{color:var(--muted);font-style:normal;font-size:.72rem}
+.empty{padding:36px 0;color:var(--muted);text-align:center}
+/* Menu (top right) */
+header{position:relative;padding-right:60px}
+.menu-btn{position:absolute;top:0;right:0;width:44px;height:44px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);display:grid;place-items:center;cursor:pointer}
+.menu-btn svg{width:22px;height:22px}
+.menu{position:absolute;top:52px;right:0;z-index:30;width:min(260px,calc(100vw - 32px));background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 34px color-mix(in srgb,var(--ink) 22%,transparent);padding:6px;display:grid;gap:2px}
+.menu a{display:flex;flex-direction:column;padding:10px 12px;border-radius:8px;color:var(--ink);text-decoration:none;font-weight:600;font-size:.92rem}
+.menu a small{font-weight:400;color:var(--muted);font-size:.76rem}
+.menu a:hover,.menu a[aria-current="page"]{background:var(--chip)}
+/* Clickable cams */
+ul.cams li:has(.camb){padding:0}
+.camb{display:flex;align-items:center;gap:8px;width:100%;padding:7px 0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;min-width:0}
+.camb .cn{min-width:0}
+.camb:hover .cn{color:var(--accent);text-decoration:underline;text-underline-offset:2px}
+.camb .see{margin-left:auto;flex:none;font:500 .66rem var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--accent)}
+li.nopic{color:var(--muted)}
+/* Cam viewer */
+dialog.lb{width:min(980px,calc(100vw - 24px));max-width:none;max-height:calc(100dvh - 24px);padding:0;border:0;border-radius:14px;background:var(--surface);color:var(--ink);overflow:auto}
+dialog.lb::backdrop{background:color-mix(in srgb,#05090d 80%,transparent)}
+.lb-head{display:flex;align-items:flex-start;gap:12px;padding:14px 14px 10px 16px}
+.lb-head h2{font-family:var(--display);font-size:clamp(1.3rem,4vw,1.7rem);line-height:1.05;margin:0;text-transform:uppercase;text-wrap:balance}
+.lb-head .sub{font-size:.82rem;color:var(--muted);margin-top:3px}
+.lb-x{margin-left:auto;flex:none;width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:1.4rem;cursor:pointer}
+.lb-frame{position:relative;aspect-ratio:16/9;max-width:100%;background:#0a0f14}
+.lb-frame img{display:block;width:100%;height:100%;object-fit:contain}
+.lb-msg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;color:#c9d4dc;font-size:.92rem}
+.lb-nav{position:absolute;top:50%;transform:translateY(-50%);width:46px;height:46px;border-radius:50%;border:0;background:color-mix(in srgb,#000 55%,transparent);color:#fff;font-size:1.5rem;line-height:1;cursor:pointer}
+.lb-nav.prev{left:10px} .lb-nav.next{right:10px}
+.lb-foot{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:10px 16px;font-size:.8rem;color:var(--muted)}
+.pill{font:600 .66rem var(--mono);text-transform:uppercase;letter-spacing:.06em;padding:3px 8px;border-radius:999px;border:1.5px solid currentColor}
+.pill.live{color:var(--good)} .pill.snap{color:var(--warn)} .pill.off{color:var(--closed)}
+.lb-foot a{color:var(--accent);font-weight:600}
+.lb-foot .sp{flex:1}
+.lb-refresh{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:6px 10px;font:600 .8rem var(--body);cursor:pointer}
+.lb-chips{display:flex;gap:6px;overflow-x:auto;padding:0 16px 16px}
+.lb-chips button{flex:none;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:6px 11px;font:500 .78rem var(--body);cursor:pointer;white-space:nowrap}
+.lb-chips button[aria-current="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+/* Sources page */
+.src-intro{color:var(--muted);max-width:70ch;margin:6px 0 0}
+.src-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px;margin-top:18px}
+.src-grid .panel{margin-top:0}
+.src-list{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:10px;font-size:.88rem}
+.src-list b{display:block}
+.src-list span{color:var(--muted);font-size:.82rem}
+.src-list a{color:var(--accent);font-weight:600}
+.tbl-wrap{overflow-x:auto;margin-top:8px}
+table.src{width:100%;border-collapse:collapse;font-size:.84rem;min-width:520px}
+table.src th{text-align:left;font:600 .7rem var(--body);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);padding:6px 8px;border-bottom:1.5px solid var(--line)}
+table.src td{padding:7px 8px;border-bottom:1px dashed var(--line);vertical-align:top}
+table.src td.n{font-family:var(--mono);font-variant-numeric:tabular-nums;text-align:right}
+table.src a{color:var(--accent)}
+@media (prefers-reduced-motion:no-preference){.lb-frame img{transition:opacity .2s}}
+footer{margin-top:40px;font-size:.78rem;color:var(--muted);border-top:1px solid var(--line);padding-top:14px;display:grid;gap:6px;max-width:90ch}
+</style>
+
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Colorado Snow Cams</h1>
+      <div class="asof" id="asof"></div>
+    </div>
+    <div class="stats"><div><b id="st-res">0</b>resorts</div><div><b id="st-open">0</b>open</div><div><b id="st-cam">0</b>cams</div></div>
+    <button type="button" class="menu-btn" id="menuBtn" aria-label="Menu" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="menu" id="menu" hidden aria-label="Pages">
+      <a href="#resorts" data-view="resorts">Resorts &amp; cams<small>Conditions, passes and live cams</small></a>
+      <a href="#sources" data-view="sources">Sources<small>Where every number and picture comes from</small></a>
+    </nav>
+  </header>
+
+  <div id="view-resorts">
+  <section class="panel" aria-labelledby="mp">
+    <h2 id="mp">My passes</h2>
+    <p class="hint" id="mphint">Pick every pass you hold. Your mountains show below, ranked by fresh snow. Saved in this browser.</p>
+    <div class="pass-grid" id="passes"></div>
+  </section>
+
+  <div class="bar">
+    <div class="seg" role="group" aria-label="Sort by" id="sort">
+      <button type="button" data-s="snow">Most snow</button>
+      <button type="button" data-s="terrain">Most terrain open</button>
+      <button type="button" data-s="crowd">Least crowded</button>
+    </div>
+    <input id="q" class="search" type="search" placeholder="Search resort or cam" aria-label="Search resorts and cams">
+    <label class="toggle"><input type="checkbox" id="openOnly"> Open now only</label>
+  </div>
+
+  <section class="wx" id="wx" aria-label="Mountain weather"></section>
+
+  <div class="view-title"><h2 id="vt">All resorts</h2><span id="vs"></span></div>
+  <main class="grid" id="out"></main>
+  </div>
+
+  <div id="view-sources" hidden>
+    <div class="view-title"><h2>Sources</h2></div>
+    <p class="src-intro">Where every number and picture on this site comes from. Cam pictures load straight from the services below. Snow numbers are copied from public snow reports once a day.</p>
+    <div class="src-grid">
+      <section class="panel">
+        <h2>Cam pictures</h2>
+        <ul class="src-list">
+          <li><b><a href="https://opensnow.com" target="_blank" rel="noopener">OpenSnow cams ↗</a></b><span>Latest picture from each resort's own cams, refreshed every few minutes. Covers <span id="srcOsN">most</span> of the cams here.</span></li>
+          <li><b><a href="https://www.brownrice.com" target="_blank" rel="noopener">Brownrice Internet ↗</a></b><span>Still frames from the live video cams at Wolf Creek and Granby Ranch.</span></li>
+          <li><b>Resort websites</b><span>Echo Mountain, Hesperus, Cuchara and Hoedown Hill have no picture that can be shown here. Their cards link to the resort's own page.</span></li>
+          <li><b>On the Claude page</b><span>Claude pages can't load pictures from other sites, so that version shows saved snapshots. The time each was taken is shown under the picture.</span></li>
+        </ul>
+      </section>
+      <section class="panel">
+        <h2>Snow and weather</h2>
+        <ul class="src-list">
+          <li><b><a href="https://www.onthesnow.com/colorado/skireport" target="_blank" rel="noopener">OnTheSnow Colorado snow report ↗</a></b><span>Open status, 3-day and 24-hour snow, base depth, lifts and runs open, as each resort reports them.</span></li>
+          <li><b><a href="https://opensnow.com/state/CO" target="_blank" rel="noopener">OpenSnow ↗</a></b><span>3-day and 5-day snow forecasts and the regional mountain weather outlook.</span></li>
+          <li><b><a href="https://www.skiresort.info" target="_blank" rel="noopener">skiresort.info ↗</a></b><span>Summit and base depths and season totals, where the resort report leaves them out.</span></li>
+          <li><b>Updated</b><span id="srcAsOf"></span></li>
+        </ul>
+      </section>
+      <section class="panel">
+        <h2>Passes</h2>
+        <ul class="src-list">
+          <li><b><a href="https://www.epicpass.com" target="_blank" rel="noopener">Epic Pass ↗</a></b><span>Epic, Epic Local and Summit Value lineups and blackout days.</span></li>
+          <li><b><a href="https://www.ikonpass.com" target="_blank" rel="noopener">Ikon Pass ↗</a></b><span>Ikon and Ikon Base access limits.</span></li>
+          <li><b><a href="https://www.mountaincollective.com" target="_blank" rel="noopener">Mountain Collective ↗</a> · <a href="https://www.indyskipass.com" target="_blank" rel="noopener">Indy Pass ↗</a></b><span>Partner days at each mountain.</span></li>
+          <li><b><a href="https://www.coloradoski.com" target="_blank" rel="noopener">Colorado Ski Country USA ↗</a></b><span>Gems card partner resorts.</span></li>
+          <li><b>Season</b><span>All pass details are for 2026–27. Pass names are text labels, not official logos.</span></li>
+        </ul>
+      </section>
+      <section class="panel">
+        <h2>Our own estimates</h2>
+        <ul class="src-list">
+          <li><b>Crowd level</b><span>Worked out on the page from each resort's usual draw, weekends, holiday dates, fresh snow and how little terrain is open. Not a live count.</span></li>
+          <li><b>Manmade snow share</b><span>Estimated from natural snowfall and terrain open, except Wolf Creek, which has no snowmaking.</span></li>
+          <li><b>Rain warning</b><span>Compares each resort's base elevation with the forecast snow line.</span></li>
+        </ul>
+      </section>
+    </div>
+    <section class="panel">
+      <h2>By resort</h2>
+      <p class="hint">Where each resort's cam pictures come from, with a link to its full cam page.</p>
+      <div class="tbl-wrap"><table class="src"><thead><tr><th>Resort</th><th>Cam pictures</th><th style="text-align:right">Cams</th><th>Full cam page</th></tr></thead><tbody id="srcRows"></tbody></table></div>
+    </section>
+  </div>
+
+  <footer>
+    <div>Conditions are from the OnTheSnow Colorado snow report and refresh once a day; snow is the 3-day total reported by each resort. Resorts without a report show "No report".</div>
+    <div>Weather is the day's regional mountain forecast, not a station reading at each resort. Rain warnings flag resorts whose base sits below the forecast snow line. Manmade-snow share is estimated from how much natural snow has fallen and how little terrain is open, except where a resort has no snowmaking.</div>
+    <div>Crowd levels are an estimate, not a live count. They combine the resort's usual draw, weekends and holiday dates, recent snow, and how little terrain is open early in the season. Check the base and lift cams to see the real lines.</div>
+    <div>Pass lineups and access limits are for the 2026–27 season. Pass names are shown as text labels; these are not the passes' official logos.</div>
+    <div>Cam pictures come from OpenSnow and Brownrice and load live from their servers. Tap any cam name to see it. Full list on the <a href="#sources">Sources</a> page.</div>
+  </footer>
+</div>
+
+<dialog class="lb" id="lb" aria-labelledby="lbTitle">
+  <div class="lb-head">
+    <div><h2 id="lbTitle"></h2><div class="sub" id="lbSub"></div></div>
+    <button type="button" class="lb-x" id="lbClose" aria-label="Close">×</button>
+  </div>
+  <div class="lb-frame">
+    <img id="lbImg" alt="" hidden>
+    <div class="lb-msg" id="lbMsg">Loading picture…</div>
+    <button type="button" class="lb-nav prev" id="lbPrev" aria-label="Previous cam">‹</button>
+    <button type="button" class="lb-nav next" id="lbNext" aria-label="Next cam">›</button>
+  </div>
+  <div class="lb-foot">
+    <span class="pill" id="lbPill"></span><span id="lbWhen"></span><span class="sp"></span>
+    <button type="button" class="lb-refresh" id="lbRefresh">Refresh</button>
+    <a id="lbLink" target="_blank" rel="noopener">Resort cam page ↗</a>
+  </div>
+  <div class="lb-chips" id="lbChips" role="group" aria-label="All cams at this resort"></div>
+</dialog>
+
+<script>
+/* CONDITIONS_START */
+/* Fields: s status, snow 3-day total ("), new24 24h ("), base reported base ("), top/bot depth at summit/base ("), season season-to-date snowfall ("),
+   avg base vs. normal (%), lifts [open,total], runs [open,total], fc 3-day forecast ("), open projected opening, made "machine"|"mix"|"natural" (estimate unless noted) */
+const CONDITIONS={"asOf":"2026-12-01","source":"OnTheSnow, OpenSnow and skiresort.com snow reports",
+"weather":{"headline":"Unseasonably warm and dry today; two storms this week","detail":"Valley highs in the low to mid 50s today, so expect soft snow in the afternoon sun and a firm refreeze overnight. Rain and snow start tonight, with snow above roughly 7,000–8,000 ft and rain below. Storm 1 runs Wed–Thu (most peaks 4–6\", San Juans 8–12\"); storm 2 lands Sat–Sun. OpenSnow's 5-day totals: Wolf Creek 25\", Silverton 22\", Purgatory 21\", most others double digits.","snowpack":"Statewide snowpack about 77% of normal: south 137%, north 52%."},
+"resorts":{
+"vail":{"s":"open","snow":5,"new24":0,"base":"18\"","top":18,"bot":4,"lifts":[7,33],"runs":[18,277],"fc":7,"made":"machine"},
+"beaver-creek":{"s":"open","snow":1,"new24":0,"base":"18\"","top":16,"bot":4,"season":34,"avg":46,"lifts":[3,25],"runs":[2,173],"fc":6,"made":"machine"},
+"breckenridge":{"s":"open","snow":8,"new24":0,"base":"18\"","top":18,"bot":4,"season":22,"avg":52,"lifts":[16,35],"runs":[7,188],"fc":6,"made":"machine"},
+"keystone":{"s":"open","snow":8,"base":"18\"","top":18,"bot":0,"lifts":[9,21],"runs":[14,140],"fc":6,"made":"machine"},
+"crested-butte":{"s":"open","snow":4,"new24":0,"base":"19\"","season":38,"avg":86,"lifts":[3,15],"runs":[9,165],"fc":7,"made":"mix"},
+"telluride":{"s":"closed","open":"Dec 5","fc":9},
+"aspen-snowmass":{"s":"open","snow":1,"new24":0,"base":"19\"","top":19,"bot":13,"season":37,"avg":112,"lifts":[6,41],"runs":[7,366],"fc":9,"made":"mix","note":"Aspen Mountain and Snowmass open; Highlands and Buttermilk open Dec 12"},
+"steamboat":{"s":"open","snow":6,"base":"9–18\"","top":7,"bot":2,"lifts":[6,23],"runs":[4,184],"fc":0.4,"made":"machine"},
+"winter-park":{"s":"open","snow":7,"base":"18\"","top":18,"bot":18,"lifts":[7,24],"runs":[12,171],"fc":5,"made":"mix"},
+"copper":{"s":"open","snow":7,"new24":0,"base":"18\"","top":18,"bot":2,"season":23,"avg":48,"lifts":[5,24],"runs":[8,150],"fc":6,"made":"machine"},
+"a-basin":{"s":"open","snow":9,"new24":0,"base":"18\"","top":18,"bot":2,"season":27,"avg":43,"lifts":[4,9],"runs":[4,147],"fc":6,"made":"machine"},
+"eldora":{"s":"open","snow":6,"new24":0,"base":"20–21\"","season":10,"avg":47,"lifts":[3,10],"runs":[6,63],"fc":4,"made":"machine"},
+"loveland":{"s":"open","snow":5,"base":"18\"","top":18,"bot":2,"lifts":[4,10],"runs":[4,94],"fc":6,"made":"machine"},
+"echo":{"s":"closed","open":"Dec 12","fc":6,"season":14,"avg":42},
+"granby":{"s":"open","snow":2,"base":"19\"","lifts":[3,6],"runs":[3,45],"fc":1,"made":"machine"},
+"powderhorn":{"s":"closed","open":"Dec 4","fc":4},
+"sunlight":{"s":"closed","open":"Dec 11","fc":2},
+"howelsen":{"s":"closed","open":"Dec 4","fc":0},
+"cooper":{"s":"closed","open":"Dec 9","fc":6},
+"monarch":{"s":"open","snow":3,"base":"15\"","lifts":[2,9],"runs":[31,77],"fc":10,"made":"natural"},
+"purgatory":{"s":"open","snow":null,"base":"18–22\"","lifts":[3,12],"runs":[36,114],"fc":21,"made":"mix"},
+"wolf-creek":{"s":"open","snow":null,"base":"34–39\"","top":39,"bot":35,"season":72,"lifts":[10,11],"runs":[144,144],"fc":25,"made":"natural","madeFact":true},
+"silverton":{"s":"closed","open":"Dec 31","fc":22}
+}};
+const WARM_TODAY=true; // flip when the daily refresh finds cold weather
+/* CONDITIONS_END */
+
+const PASSES=[
+ {id:"epic",name:"Epic Pass",short:"Epic",c:"var(--epic)"},
+ {id:"epiclocal",name:"Epic Local",short:"Local",c:"var(--epiclocal)"},
+ {id:"summit",name:"Summit Value",short:"Sum­mit",c:"var(--summit)"},
+ {id:"ikon",name:"Ikon Pass",short:"Ikon",c:"var(--ikon)"},
+ {id:"ikonbase",name:"Ikon Base",short:"Base",c:"var(--ikonbase)"},
+ {id:"mc",name:"Mountain Collective",short:"MC",c:"var(--mc)"},
+ {id:"indy",name:"Indy Pass",short:"Indy",c:"var(--indy)"},
+ {id:"gems",name:"Gems",short:"Gems",c:"var(--gems)"},
+ {id:"power",name:"Power Pass",short:"Power",c:"var(--power)"},
+ {id:"none",name:"Resort tickets only",short:"Tix",c:"var(--none)"}
+];
+const G=q=>"https://www.google.com/search?q="+encodeURIComponent(q+" webcams");
+const BV="10 days, shared with Beaver Creek", VB="10 days, shared with Vail";
+// draw: usual crowd pull 1–3
+const R=[
+ {id:"vail",n:"Vail",r:"I-70 / Vail Valley",draw:3,p:{epic:"Unlimited",epiclocal:BV},url:"https://onthesnow.com/colorado/vail/webcams",src:"OnTheSnow",
+  cams:[["Mid-Vail Snow Stake",1],["Blue Sky Basin Snow Stake",1],["Eagle's Nest – Holy Cross",0],["Eagle's Nest – Gore Range",0],["Sun Up Bowl Overlook",0],["Back Bowls",0],["Two Elk Lodge (China Bowl)",0],["Blue Sky Basin Overlook",0],["Buffalo's at PHQ",0],["Wildwood",0],["Mid-Vail",0],["Golden Peak Terrain Park",0],["Vail Village",0],["Clock Tower",0],["Covered Bridge",0]]},
+ {id:"beaver-creek",n:"Beaver Creek",r:"I-70 / Vail Valley",draw:2,p:{epic:"Unlimited",epiclocal:VB},url:"https://opensnow.com/location/beavercreek/cams",src:"OpenSnow",
+  cams:[["Snow Stake",1],["Red Buffalo",0],["Spruce Saddle",0],["Red Tail Camp",0],["Top of Centennial",0],["Talons Restaurant",0],["McCoy Park",0],["Beaver Creek Village",0],["Village Ice Rink",0],["Arrowhead Village",0]]},
+ {id:"breckenridge",n:"Breckenridge",r:"Summit County",draw:3,p:{epic:"Unlimited",epiclocal:"Unlimited, holiday blackouts",summit:"Unlimited, holiday blackouts"},url:"https://www.onthesnow.com/colorado/breckenridge/webcams",src:"OnTheSnow",
+  cams:[["Snow Stake",1],["Base of Peak 8",0],["Top of Peak 8 (Vista Haus)",0],["Peak 9",0],["Peak 7",0],["Peak 6",0],["High Alpine Bowls (Horseshoe)",0],["TenMile Station",0],["Gondola Town",0]]},
+ {id:"keystone",n:"Keystone",r:"Summit County",draw:3,p:{epic:"Unlimited",epiclocal:"Unlimited",summit:"Unlimited"},url:G("Keystone Resort"),src:"search",
+  cams:[["Keystone Snow Stake",1],["Dercum Mountain",0],["North Peak View",0],["River Run",0],["Lakeside Village",0],["Kidtopia Snowfort",0]]},
+ {id:"crested-butte",n:"Crested Butte",r:"Gunnison Valley",draw:1,p:{epic:"Unlimited",epiclocal:"Unlimited"},url:G("Crested Butte Mountain Resort"),src:"search",
+  cams:[["Official Snow Stake (cleared 5:45am)",1],["Alpenglow",0],["Base Area",0]]},
+ {id:"telluride",n:"Telluride",r:"San Juans",draw:1,p:{epic:"7 days",epiclocal:"7 days"},url:"https://tellurideskiresort.com/webcams",src:"official",
+  cams:[["Snow Stake near Gold Hill Express",1],["Revelation Bowl 360° Panorama",0],["Village Cam",0],["Village Express / Hoot Brown Park",0],["Gondola Plaza",0],["See Forever",0]]},
+ {id:"aspen-snowmass",n:"Aspen Snowmass",r:"Roaring Fork Valley",draw:2,p:{ikon:"7 days across all 4 mountains",ikonbase:"5 days, Snowmass only",mc:"2 days"},url:"https://www.onthesnow.com/colorado/aspen-snowmass/webcams",src:"OnTheSnow",
+  cams:[["Aspen Mountain Snow Stake",1],["Aspen Highlands Snow Stake",1],["Aspen Mtn Summit Sundeck",0],["Aspen Gondola Base",0],["Aspen Downtown Mountain View",0],["Highlands Loge Peak",0],["Highlands Base",0],["Buttermilk Top",0],["Snowmass Base Village",0],["Snowmass Sam's Knob",0],["Snowmass High Alpine",0],["Maroon Bells View",0]]},
+ {id:"steamboat",n:"Steamboat",r:"Yampa Valley",draw:2,p:{ikon:"Unlimited",ikonbase:"Base access, blackouts apply"},url:"https://www.onthesnow.com/colorado/steamboat/webcams.html?id=22470",src:"OnTheSnow",
+  cams:[["Mid-Mountain Snow Stake",1],["Steamboat Square",0],["Christie Peak Express & Wild Blue Gondola",0],["Thunderhead",0],["Rendezvous",0],["Four Points",0]]},
+ {id:"winter-park",n:"Winter Park",r:"Grand County",draw:3,p:{ikon:"Unlimited",ikonbase:"Base access, blackouts apply"},url:"https://winterparkresort.com/the-mountain/mountain-cams",src:"official",
+  cams:[["Snow Stake",1],["Lunch Rock",0],["Snoasis",0],["Base Area",0],["Mary Jane Looking East",0],["Mary Jane Looking West",0]]},
+ {id:"copper",n:"Copper Mountain",r:"Summit County",draw:3,p:{ikon:"Unlimited",ikonbase:"Base access, blackouts apply"},url:"https://opensnow.com/location/copper/cams",src:"OpenSnow",
+  cams:[["Snowstake (cleared 4:30pm)",1],["Center Village HD",0],["Super Bee HD",0],["Excelerator",0],["Aerie",0],["Union Peak",0],["Woodward Terrain Park",0],["Woodward Barn",0]]},
+ {id:"a-basin",n:"Arapahoe Basin",r:"Summit County",draw:3,p:{ikon:"Unlimited",ikonbase:"Unlimited (new this season)",gems:"2 days"},url:"https://arapahoebasin.com/mountain-cams",src:"official",
+  cams:[["Snow Stake Time Lapse",1],["Base Area (Mountain Goat Plaza)",0],["Facing the Pali",0],["Black Mountain Lodge (mid-mountain)",0],["Zuma Cam (Montezuma Bowl)",0],["Snow Plume Refuge (summit)",0],["Divide Cam",0]]},
+ {id:"eldora",n:"Eldora",r:"Front Range",draw:2,p:{ikon:"Unlimited",ikonbase:"Base access, blackouts apply",gems:"2 days"},url:"https://www.onthesnow.com/denver/eldora-mountain-resort/webcams",src:"OnTheSnow",
+  cams:[["Official Snow Stake (cleared 4pm)",1],["Mountain Cam",0],["Base Cam",0]]},
+ {id:"loveland",n:"Loveland",r:"I-70 / Continental Divide",draw:2,p:{indy:"2 days",gems:"2 days"},url:"https://skiloveland.com/webcams",src:"official",
+  cams:[["Snow Stake",1],["Base Area",0],["Chet's Dream",0],["Back Bowls",0]]},
+ {id:"echo",n:"Echo Mountain",r:"Front Range",draw:1,p:{indy:"2 days",gems:"2 days"},url:"https://www.onthesnow.com/colorado/echo-mountain/webcams",src:"OnTheSnow",cams:[["Base Area",0]]},
+ {id:"granby",n:"Granby Ranch",r:"Grand County",draw:1,p:{indy:"2 days",gems:"2 days"},url:"https://www.onthesnow.com/colorado/ski-granby-ranch/webcams",src:"OnTheSnow",
+  cams:[["Base & Quickdraw Lift",0],["Easy Money",0],["Wedding Yurt",0]]},
+ {id:"powderhorn",n:"Powderhorn",r:"Grand Mesa",draw:1,p:{indy:"2 days",gems:"2 days"},url:"https://snowstash.com/usa/colorado/powderhorn/snow-cams",src:"SnowStash",
+  cams:[["Snow Stake (cleared 4pm)",1],["Summit View North",0],["Mountain View",0],["Base Area",0]]},
+ {id:"sunlight",n:"Sunlight",r:"Roaring Fork Valley",draw:1,p:{indy:"2 days",gems:"2 days"},url:"https://sunlightmtn.com/mountain-information/live-cam",src:"official",
+  cams:[["Snow Stake",1],["Compass Peak",0],["Leonard's Lookout",0]]},
+ {id:"howelsen",n:"Howelsen Hill",r:"Yampa Valley",draw:1,p:{indy:"2 days"},url:"https://m.onthesnow.ca/colorado/howelsen-hill/webcams",src:"OnTheSnow",cams:[]},
+ {id:"cuchara",n:"Cuchara Mountain Park",r:"Spanish Peaks",draw:1,p:{indy:"2 days"},url:G("Cuchara Mountain Park"),src:"search",cams:[]},
+ {id:"hoedown",n:"Hoedown Hill",r:"Front Range",draw:1,p:{indy:"2 days"},url:G("Hoedown Hill Fort Collins"),src:"search",cams:[]},
+ {id:"cooper",n:"Ski Cooper",r:"Leadville",draw:1,p:{gems:"2 days"},url:"https://skicooper.com/weather-webcams",src:"official",
+  cams:[["Snow Stake (cleared ~5am)",1],["Top o' the Mountain",0],["Ridgeview (Piney Basin)",0]]},
+ {id:"monarch",n:"Monarch Mountain",r:"Monarch Pass",draw:1,p:{gems:"2 days",power:"3 free partner days"},url:G("Monarch Mountain"),src:"search",
+  cams:[["POW Cam (cleared 5:30am)",1],["Storm Cam",1],["Sun Deck",0],["Mountain View",0],["Base Lodge Looking Up",0]]},
+ {id:"purgatory",n:"Purgatory",r:"Durango",draw:2,p:{power:"Unlimited",gems:"2 days"},url:"https://onthesnow.com/colorado/durango-mountain-resort/webcams",src:"OnTheSnow",
+  cams:[["Snow Stake (cleared 4pm)",1],["Village Express Summit",0],["Village Plaza",0]]},
+ {id:"wolf-creek",n:"Wolf Creek",r:"San Juans",draw:1,p:{none:"Own tickets and passes"},url:"https://wolfcreekski.com/webcams/",src:"official",
+  cams:[["Base Area",0],["Summit (top of Treasure Stoke)",0]]},
+ {id:"silverton",n:"Silverton Mountain",r:"San Juans",draw:1,p:{none:"Guided days, own tickets"},url:"https://opensnow.com/location/kendall/cams",src:"OpenSnow",cams:[["No mountain cam; Silverton town cams",0]]},
+ {id:"kendall",n:"Kendall Mountain",r:"Silverton",draw:1,p:{none:"Own tickets"},url:"https://opensnow.com/location/kendall/cams",src:"OpenSnow",cams:[["Silverton Looking North",0],["Silverton Looking South",0]]},
+ {id:"hesperus",n:"Hesperus",r:"Durango",draw:1,p:{none:"Own tickets"},url:"https://www.ski-hesperus.com/mountain-cam/",src:"official",cams:[["Mountain Cam",0]]}
+];
+// Base-area elevations (ft), used to flag where rain can fall at the bottom
+const ELEV={"vail":8120,"beaver-creek":8100,"breckenridge":9600,"keystone":9280,"crested-butte":9375,"telluride":8725,"aspen-snowmass":7945,"steamboat":6900,"winter-park":9000,"copper":9712,"a-basin":10780,"eldora":9200,"loveland":10800,"echo":10050,"granby":8202,"powderhorn":8200,"sunlight":7885,"howelsen":6696,"cooper":10500,"monarch":10790,"purgatory":8793,"wolf-creek":10300,"silverton":10400,"kendall":9300,"hesperus":8100};
+// Peak dates (holiday blackouts shared across passes) for the crowd estimate
+// Cams with a picture we can show: [name, isSnowStake, source]. Source is an OpenSnow cam id, or "br:<name>" for Brownrice.
+const CAMS=/*CAMS*/{"vail":[["Snow Stake Mid-Mtn (cleared 500am)",1,"2452"],["Snow Stake Blue Sky (cleared 500am)",1,"608"],["China Bowl",0,"3379"],["Sun Up Bowl",0,"3380"],["Gore Range",0,"3381"],["Eagle's Nest",0,"3382"],["Covered Bridge",0,"1745"]],"beaver-creek":[["Snow Stake (cleared 500am)",1,"609"],["Red Buffalo",0,"18"],["Spruce Saddle",0,"19"],["Talons Restaurant",0,"3174"],["McCoy Park",0,"3173"],["Ritz at Bachelor Gulch",0,"594"],["Beaver Creek Village",0,"3175"],["Village Ice Rink",0,"4205"]],"breckenridge":[["Snow Stake (cleared 500am)",1,"607"],["Peak 8 From Peak 9",0,"3781"],["Peak 7",0,"3913"],["Peak 9",0,"4160"],["Breckenridge looking south",0,"1964"],["Breckenridge Town – Mountain View",0,"4627"]],"keystone":[["Snow Stake (cleared 600am)",1,"606"],["Bergman",0,"4125"],["North Peak",0,"2288"],["Dercum Mountain",0,"3406"],["Lakeside Village",0,"2289"],["River Run",0,"2290"]],"crested-butte":[["Snow Stake (cleared 500am)",1,"2536"],["Snow Stake (cleared 400pm)",1,"2467"],["Paradise",0,"2468"],["Umbrella Bar",0,"2469"],["Base Area",0,"2470"]],"telluride":[["Snow Stake (cleared 400pm)",1,"1247"],["Village Cam",0,"1750"],["See Forever",0,"3340"],["Hoot Brown Terrain Park",0,"3234"],["Bon Vivant",0,"3286"],["Mountain Lodge",0,"2087"]],"aspen-snowmass":[["Aspen Mtn – Snow Stake (cleared 400pm)",1,"2698"],["Highlands – Snow Stake (cleared 400pm)",1,"2736"],["Snowmass – Snow Stake (cleared 400pm)",1,"2697"],["Buttermilk – Snow Stake (cleared 400pm)",1,"3029"],["Aspen Mtn – Summit Sundeck",0,"2877"],["Aspen Mtn – Aspen Gondola Base",0,"3020"],["Highlands – Loge Peak",0,"2577"],["Highlands – Base",0,"3021"],["Highlands – Highland Bowl",0,"4616"],["Highlands – Maroon Bells",0,"4617"],["Snowmass – Sam's Knob",0,"1253"],["Snowmass – Elk Camp",0,"2461"],["Snowmass – Base",0,"3022"],["Buttermilk – Summit View South",0,"2581"],["Buttermilk – Base",0,"3019"]],"steamboat":[["Snow Stake Mid-Mtn (cleared 500am)",1,"2780"],["Snow Stake Summit (cleared 400pm)",1,"3402"],["Thunderhead",0,"1985"],["Four Points",0,"3588"],["Gondola Square Base Area South",0,"2609"],["Gondola Cam",0,"3403"],["Christie Peak Express & Wild Blue Gondola",0,"3914"]],"winter-park":[["Snow Stake (cleared 400pm)",1,"2506"],["Lunch Rock",0,"2872"],["Snoasis",0,"2871"],["Tubing Hill",0,"2508"],["Base Area",0,"2507"],["Town Looking South",0,"74"]],"copper":[["Snow Stake (cleared 400am)",1,"1960"],["Woodward Terrain Park",0,"2034"],["Excelerator",0,"2260"],["Union Peak",0,"3164"],["Center Village Base",0,"1954"],["Aerie",0,"3925"],["Superbee Base",0,"1953"],["Copper Road & Rt 91",0,"3366"]],"a-basin":[["Snow Stake (cleared at 500am)",1,"2017"],["Montezuma Bowl",0,"3132"],["Base Area (Pali & Molly Hogan)",0,"3133"],["Base Area (Mountain Goat Plaza)",0,"527"]],"eldora":[["Snow Stake (cleared 430pm)",1,"2391"],["Alpenglow",0,"2022"],["Lower Mountain",0,"3937"]],"loveland":[["Snow Stake",1,"558"],["Chet's Dream",0,"487"],["Ptarmigan Roost",0,"1936"],["Basin Base",0,"4"],["Valley Base",0,"1937"],["Tunnel Looking West",0,"2894"]],"powderhorn":[["Snow Stake (cleared 400pm)",1,"1986"],["Summit View North",0,"3782"],["Mountain View",0,"3783"]],"sunlight":[["Snow Stake",1,"3337"],["Compass Peak",0,"3965"],["Leonard's Lookout",0,"2927"]],"howelsen":[["Downtown Steamboat Springs (nearest cam)",0,"63"]],"cooper":[["Snow Stake",1,"1771"],["Summit",0,"1772"],["Ridge",0,"2542"]],"monarch":[["Snow Stake (cleared 500am)",1,"2593"],["Snow Stake (cleared after storm, 18\" tall)",1,"2601"],["Pano Flats",0,"4198"],["Base Lodge Looking Up 1",0,"1283"],["Mountain View",0,"1856"]],"purgatory":[["Snow Stake (cleared 400pm)",1,"493"],["Village Express Summit",0,"2802"],["Legends Summit",0,"4768"],["Village Plaza",0,"2045"]],"silverton":[["Silverton town, looking north (no mountain cam)",0,"2908"],["Silverton town, looking south",0,"2909"]],"kendall":[["Silverton Looking North",0,"2908"],["Silverton Looking South",0,"2909"]],"wolf-creek":[["Summit",0,"br:wolfcreeksummit"],["Base Area (Treasure lift)",0,"br:wolfcreektreasure"],["Treasure Stoke lift",0,"br:wolfcreektresurlift"]],"granby":[["Base Area",0,"br:granby2"]]}/*CAMS_END*/;
+R.forEach(r=>{if(CAMS[r.id])r.cams=CAMS[r.id]});
+const isBr=s=>String(s).startsWith("br:");
+const liveUrl=(s,t)=>(isBr(s)?"https://player.brownrice.com/snapshot/"+s.slice(3):"https://cams.opensnow.com/latest/"+s+"/720.webp")+"?t="+t;
+const snapUrl=s=>"cams/"+(isBr(s)?"br-"+s.slice(3)+".jpg":s+".webp");
+const OS_SLUG={"vail":"vail","beaver-creek":"beavercreek","breckenridge":"breckenridge","keystone":"keystone","crested-butte":"crestedbutte","telluride":"telluride","aspen-snowmass":"snowmass","steamboat":"steamboat","winter-park":"winterpark","copper":"copper","a-basin":"arapahoebasin","eldora":"eldora","loveland":"loveland","powderhorn":"powderhorn","sunlight":"sunlight","howelsen":"howelsenhill","cooper":"skicooper","monarch":"monarch","purgatory":"purgatory","silverton":"kendall","kendall":"kendall"};
+const camPage=(r,s)=>isBr(s)||!OS_SLUG[r.id]?r.url:"https://opensnow.com/location/"+OS_SLUG[r.id]+"/cams";
+let SNAP=null; // {time} when saved snapshots exist beside the page
+const PEAK=["2026-11-27","2026-11-28","2026-12-26","2026-12-27","2026-12-28","2026-12-29","2026-12-30","2026-12-31","2027-01-16","2027-01-17","2027-02-13","2027-02-14"];
+
+const camSvg='<svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="1.5" y="4.5" width="9" height="7" rx="1.5"/><path d="M10.5 7l4-2v6l-4-2"/></svg>';
+const stakeSvg='<svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M8 1v14M5 4h6M5 7h6M5 10h6M3 15h10"/></svg>';
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const load=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+
+let mine=new Set(load("myPasses",[]));
+let sort=load("sort","snow");
+
+function today(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function crowd(r,c){
+  if(!c||c.s!=="open")return null;
+  const d=new Date(),wk=d.getDay()===0||d.getDay()===6,pk=PEAK.includes(today());
+  let s=r.draw+(wk?1:0)+(pk?2:0)+((c.snow||0)>=6?1:0);
+  if(c.runs&&c.runs[0]/c.runs[1]<.1)s+=1;
+  const lvl=s<=2?1:s<=4?2:3;
+  const why=[pk?"holiday":wk?"weekend":"weekday",(c.snow||0)>=6?"fresh snow":null,c.runs&&c.runs[0]/c.runs[1]<.1?"little terrain open":null].filter(Boolean).join(", ");
+  return {lvl,label:["","Light","Moderate","Busy"][lvl],why,score:s};
+}
+const pct=c=>c&&c.runs?Math.round(c.runs[0]/c.runs[1]*100):-1;
+
+function renderPasses(){
+  const box=document.getElementById("passes");box.innerHTML="";
+  PASSES.forEach(p=>{
+    const n=R.filter(r=>r.p[p.id]).length;
+    const b=document.createElement("button");b.type="button";b.className="pass";b.style.setProperty("--c",p.c);
+    b.setAttribute("aria-pressed",mine.has(p.id));
+    b.innerHTML='<span class="badge" aria-hidden="true">'+p.short+'</span><span><span class="nm">'+esc(p.name)+'</span><br><span class="ct">'+n+' in CO</span></span><span class="ck" aria-hidden="true"></span>';
+    b.onclick=()=>{mine.has(p.id)?mine.delete(p.id):mine.add(p.id);save("myPasses",[...mine]);render()};
+    box.appendChild(b);
+  });
+}
+
+function render(){
+  renderPasses();
+  document.querySelectorAll("#sort button").forEach(b=>{b.setAttribute("aria-pressed",b.dataset.s===sort);b.onclick=()=>{sort=b.dataset.s;save("sort",sort);render()}});
+  const q=document.getElementById("q").value.trim().toLowerCase();
+  const openOnly=document.getElementById("openOnly").checked;
+  const C=CONDITIONS.resorts;
+  let list=R.filter(r=>!mine.size||Object.keys(r.p).some(k=>mine.has(k)));
+  if(openOnly)list=list.filter(r=>C[r.id]&&C[r.id].s==="open");
+  if(q)list=list.filter(r=>(r.n+" "+r.r+" "+r.cams.map(c=>c[0]).join(" ")).toLowerCase().includes(q));
+  const key=r=>{const c=C[r.id];const open=c&&c.s==="open"?1:0;
+    if(sort==="snow")return [open,(c&&c.snow!=null?c.snow:-1),pct(c)];
+    if(sort==="terrain")return [open,pct(c),c&&c.snow||0];
+    const cr=crowd(r,c);return [open,cr?-cr.score:-99,c&&c.snow||0];};
+  list.sort((a,b)=>{const A=key(a),B=key(b);for(let i=0;i<A.length;i++)if(A[i]!==B[i])return B[i]-A[i];return a.n.localeCompare(b.n)});
+
+  const names=[...mine].map(id=>PASSES.find(p=>p.id===id).name);
+  document.getElementById("vt").textContent=mine.size?"My mountains":"All resorts";
+  document.getElementById("vs").textContent=(mine.size?names.join(" + ")+" · ":"")+list.length+" resorts, "+({snow:"most snow first",terrain:"most terrain open first",crowd:"least crowded first"})[sort];
+  document.getElementById("mphint").textContent=mine.size?"Showing resorts on any of your passes. Tap a pass to add or remove it.":"Pick every pass you hold. Your mountains show below, ranked by fresh snow. Saved in this browser.";
+
+  const out=document.getElementById("out");out.innerHTML="";
+  if(!list.length){out.innerHTML='<p class="empty">No resorts match. Clear the search or turn off "Open now only".</p>'}
+  list.forEach((r,i)=>{
+    const c=C[r.id];const isOpen=c&&c.s==="open";
+    const st=!c?'<span class="status unk">No report</span>':isOpen?'<span class="status open">Open</span>':'<span class="status closed">Opens '+esc(c.open||"TBA")+'</span>';
+    let metrics;
+    if(isOpen){
+      const p=pct(c);
+      metrics='<div class="metrics"><div class="snow">'+(c.snow!=null?c.snow+'<small>"</small>':"–")+'</div><div class="snowlbl">3-day snow</div>'+
+      '<div class="facts"><div><b>'+esc(c.base)+'</b><span>Base</span></div><div><b>'+c.lifts[0]+'/'+c.lifts[1]+'</b><span>Lifts</span></div>'+
+      '<div style="grid-column:span 2"><b>'+c.runs[0]+' of '+c.runs[1]+' runs · '+p+'%</b><div class="meter"><i style="width:'+Math.max(p,2)+'%"></i></div></div></div></div>';
+    }else if(c){
+      metrics='<div class="metrics"><div class="snow">'+(c.fc!=null?c.fc+'<small>"</small>':"–")+'</div><div class="snowlbl">Forecast, 3 days</div><div class="facts"><div><b>'+esc(c.open||"TBA")+'</b><span>Projected opening</span></div></div></div>';
+    }else metrics='<div class="access">No snow report from this area today. Check its cams or website.</div>';
+    let qual="";
+    if(c){
+      const rows=[];
+      const el=ELEV[r.id];
+      const rain=el&&el<7600;
+      rows.push(['Weather',(WARM_TODAY?"Warm today; snow starts tonight":"Cold")+(rain?' · <span class="rain">rain possible at the '+el.toLocaleString()+' ft base</span>':(el?' · base '+el.toLocaleString()+' ft, above the rain line':""))]);
+      if(isOpen){
+        const fresh=(c.snow||0)>=6, mm=c.made==="machine";
+        const surf=[fresh?"Recent natural snow on top":c.snow?"Light recent snow":"No recent snow", mm?"machine-made base":c.made==="mix"?"mixed natural and machine-made base":"natural base", WARM_TODAY?"soft in the afternoon, firm early":""].filter(Boolean).join(", ");
+        rows.push(['Surface',esc(surf)]);
+        rows.push(['Manmade',({machine:"Mostly manmade",mix:"Partly manmade",natural:"Natural snow"})[c.made]+(c.madeFact?' <em>(no snowmaking)</em>':' <em>(estimate)</em>')]);
+      }
+      const depth=[c.top!=null?'Summit '+c.top+'"':null,c.bot!=null?'Base '+c.bot+'"':null].filter(Boolean).join(" · ");
+      if(depth)rows.push(['Depth',depth]);
+      if(c.season!=null)rows.push(['Season',c.season+'" so far'+(c.avg!=null?' · base '+c.avg+'% of normal':"")]);
+      if(c.new24!=null)rows.push(['Last 24h',c.new24+'"']);
+      if(c.fc!=null&&isOpen)rows.push(['Next 3 days',c.fc+'" forecast']);
+      if(c.note)rows.push(['Note',esc(c.note)]);
+      qual='<div class="qual">'+rows.map(x=>'<div class="row"><span class="k">'+x[0]+'</span><span>'+x[1]+'</span></div>').join("")+'</div>';
+    }
+    const cr=crowd(r,c);
+    const crowdHtml=cr?'<div class="crowd l'+cr.lvl+'"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><b>'+cr.label+'</b><em>est. · '+esc(cr.why)+'</em></div>':"";
+    const tags=PASSES.filter(x=>r.p[x.id]).map(x=>'<span class="tag'+(mine.has(x.id)?" mine":"")+'" style="--c:'+x.c+'">'+esc(x.name)+'</span>').join("");
+    const acc=PASSES.filter(x=>r.p[x.id]&&(!mine.size||mine.has(x.id))).map(x=>esc(x.name)+": "+esc(r.p[x.id])).join(" · ");
+    const cams=[...r.cams].sort((a,b)=>b[1]-a[1]);
+    const shown=cams.filter(x=>x[2]);
+    const camList=cams.length?'<ul class="cams">'+cams.map(x=>x[2]
+      ?'<li class="'+(x[1]?"stake":"")+'"><button type="button" class="camb" data-r="'+r.id+'" data-i="'+shown.indexOf(x)+'">'+(x[1]?stakeSvg:camSvg)+'<span class="cn">'+esc(x[0])+'</span><span class="see">View</span></button></li>'
+      :'<li class="nopic">'+camSvg+esc(x[0])+' · <em>resort site only</em></li>').join("")+'</ul>':'<p class="access" style="margin:8px 0 0">No official mountain cam found.</p>';
+    const stakes=r.cams.filter(x=>x[1]).length;
+    const isS=r.src==="search";
+    out.insertAdjacentHTML("beforeend",'<article class="card'+(isOpen?"":" closed")+'"><div class="top"><div><div class="rank">#'+(i+1)+'</div><h3>'+esc(r.n)+'</h3><div class="region">'+esc(r.r)+'</div></div>'+st+'</div>'+metrics+qual+crowdHtml+
+      '<div class="tags">'+tags+'</div><div class="access">'+acc+'</div>'+
+      '<details><summary>'+r.cams.length+' cam'+(r.cams.length===1?"":"s")+(stakes?' · '+stakes+' snow stake'+(stakes>1?"s":""):"")+'</summary>'+camList+'</details>'+
+      '<a class="go'+(isS?" soft":"")+'" href="'+r.url+'" target="_blank" rel="noopener">'+(isS?"Search for cams":"View live cams")+' <small>'+(isS?"web search":r.src==="official"?"official site":esc(r.src))+' ↗</small></a></article>');
+  });
+  document.getElementById("st-res").textContent=list.length;
+  document.getElementById("st-open").textContent=list.filter(r=>C[r.id]&&C[r.id].s==="open").length;
+  document.getElementById("st-cam").textContent=list.reduce((a,r)=>a+r.cams.length,0);
+}
+const W=CONDITIONS.weather;
+const wx=document.getElementById("wx");
+wx.innerHTML='<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 26h17a6 6 0 0 0 0-12 9 9 0 0 0-17 2 5 5 0 0 0 0 10z"/><path d="M15 31l-1 3M21 31l-1 3M27 31l-1 3"/></svg>';
+const h=document.createElement("h2");h.textContent=W.headline;
+const p1=document.createElement("p");p1.textContent=W.detail;
+const p2=document.createElement("p");p2.className="sp";p2.textContent=W.snowpack;
+wx.append(h,p1,p2);
+const d=new Date(CONDITIONS.asOf+"T12:00:00");
+document.getElementById("asof").textContent="Conditions as of "+d.toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"})+" · "+CONDITIONS.source;
+document.getElementById("q").addEventListener("input",render);
+document.getElementById("openOnly").addEventListener("change",render);
+render();
+
+/* ---- Cam viewer ---- */
+const $=id=>document.getElementById(id);
+const lb=$("lb"),lbImg=$("lbImg"),lbMsg=$("lbMsg");
+let LB={r:null,list:[],i:0,token:0};
+const minute=()=>Math.floor(Date.now()/60000);
+function fmtTime(d){return d.toLocaleString(undefined,{weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}
+function setPill(kind,text,when){const p=$("lbPill");p.className="pill "+kind;p.textContent=text;$("lbWhen").textContent=when||""}
+function tryImg(url,ok,fail,tok){const im=new Image();im.onload=()=>{if(tok===LB.token)ok(url)};im.onerror=()=>{if(tok===LB.token)fail()};im.src=url}
+function showCam(bust){
+  const r=LB.r,c=LB.list[LB.i],tok=++LB.token;
+  $("lbTitle").textContent=c[0];
+  $("lbSub").textContent=r.n+" · cam "+(LB.i+1)+" of "+LB.list.length;
+  $("lbLink").href=camPage(r,c[2]);
+  $("lbPrev").hidden=$("lbNext").hidden=LB.list.length<2;
+  lbImg.style.opacity=.35;lbMsg.hidden=false;lbMsg.textContent="Loading picture…";setPill("off","Loading","");
+  const shown=url=>{lbImg.src=url;lbImg.alt=c[0]+" cam at "+r.n;lbImg.hidden=false;lbImg.style.opacity=1;lbMsg.hidden=true};
+  const failAll=()=>{lbImg.hidden=true;lbMsg.hidden=false;lbMsg.textContent="This cam isn't sending a picture right now. Try Refresh, or open the resort's cam page.";setPill("off","No picture","")};
+  const trySnap=()=>SNAP?tryImg(snapUrl(c[2]),u=>{shown(u);setPill("snap","Snapshot","Saved "+fmtTime(new Date(SNAP.time))+" · live on the full site")},failAll,tok):failAll();
+  tryImg(liveUrl(c[2],bust?Date.now():minute()),u=>{shown(u);setPill("live","Live",(isBr(c[2])?"Brownrice":"OpenSnow")+" · updates every few minutes")},trySnap,tok);
+  [...$("lbChips").children].forEach((b,j)=>b.setAttribute("aria-current",j===LB.i));
+  const cur=$("lbChips").children[LB.i];if(cur)cur.scrollIntoView({block:"nearest",inline:"nearest"});
+}
+function openCam(rid,i){
+  const r=R.find(x=>x.id===rid);if(!r)return;
+  LB.r=r;LB.list=[...r.cams].sort((a,b)=>b[1]-a[1]).filter(x=>x[2]);LB.i=Math.max(0,i);
+  const chips=$("lbChips");chips.innerHTML="";
+  LB.list.forEach((c,j)=>{const b=document.createElement("button");b.type="button";b.textContent=c[0];b.onclick=()=>{LB.i=j;showCam()};chips.appendChild(b)});
+  if(!lb.open)lb.showModal();
+  showCam();
+}
+const step=d=>{LB.i=(LB.i+d+LB.list.length)%LB.list.length;showCam()};
+$("lbPrev").onclick=()=>step(-1);$("lbNext").onclick=()=>step(1);
+$("lbRefresh").onclick=()=>showCam(true);
+$("lbClose").onclick=()=>lb.close();
+lb.addEventListener("click",e=>{if(e.target===lb)lb.close()});
+lb.addEventListener("keydown",e=>{if(e.key==="ArrowLeft")step(-1);if(e.key==="ArrowRight")step(1)});
+let sx=null;$("lbImg").parentElement.addEventListener("touchstart",e=>{sx=e.touches[0].clientX},{passive:true});
+$("lbImg").parentElement.addEventListener("touchend",e=>{if(sx==null)return;const dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)>50)step(dx<0?1:-1);sx=null});
+$("out").addEventListener("click",e=>{const b=e.target.closest(".camb");if(b)openCam(b.dataset.r,+b.dataset.i)});
+fetch("cams/snap.json").then(r=>r.ok?r.json():null).then(j=>{if(j&&j.time)SNAP=j}).catch(()=>{});
+
+/* ---- Menu and pages ---- */
+const menu=$("menu"),menuBtn=$("menuBtn");
+const setMenu=open=>{menu.hidden=!open;menuBtn.setAttribute("aria-expanded",open)};
+menuBtn.onclick=e=>{e.stopPropagation();setMenu(menu.hidden)};
+document.addEventListener("click",e=>{if(!menu.hidden&&!menu.contains(e.target))setMenu(false)});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!menu.hidden){setMenu(false);menuBtn.focus()}});
+menu.addEventListener("click",e=>{if(e.target.closest("a"))setMenu(false)});
+function route(){
+  const v=location.hash==="#sources"?"sources":"resorts";
+  $("view-resorts").hidden=v!=="resorts";$("view-sources").hidden=v!=="sources";
+  menu.querySelectorAll("a").forEach(a=>a.toggleAttribute("aria-current",a.dataset.view===v));
+  if(v==="sources")window.scrollTo(0,0);
+}
+window.addEventListener("hashchange",route);
+/* Sources table */
+(function(){
+  const rows=[...R].sort((a,b)=>a.n.localeCompare(b.n)).map(r=>{
+    const pics=r.cams.filter(c=>c[2]);
+    const from=!pics.length?"None, resort site only":pics.every(c=>isBr(c[2]))?"Brownrice":"OpenSnow";
+    const page=pics.length&&!isBr(pics[0][2])?{u:camPage(r,pics[0][2]),s:"OpenSnow"}:{u:r.url,s:r.src==="search"?"Web search":r.src==="official"?"Official site":r.src};
+    return '<tr><td>'+esc(r.n)+'</td><td>'+from+'</td><td class="n">'+pics.length+'</td><td><a href="'+page.u+'" target="_blank" rel="noopener">'+esc(page.s)+' ↗</a></td></tr>';
+  });
+  $("srcRows").innerHTML=rows.join("");
+  const all=R.reduce((a,r)=>a+r.cams.filter(c=>c[2]).length,0),os=R.reduce((a,r)=>a+r.cams.filter(c=>c[2]&&!isBr(c[2])).length,0);
+  $("srcOsN").textContent=os+" of "+all;
+  $("srcAsOf").textContent="Snow numbers last copied "+new Date(CONDITIONS.asOf+"T12:00:00").toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric",year:"numeric"})+".";
+})();
+route();
+</script>
+
+</body></html>
