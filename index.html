@@ -40,6 +40,8 @@ h1{font-family:var(--display);font-size:clamp(2.3rem,6vw,3.4rem);line-height:.95
 .pass .ck{margin-left:auto;width:18px;height:18px;border-radius:5px;border:1.5px solid var(--line);flex:none;display:grid;place-items:center}
 .pass[aria-pressed="true"] .ck{background:var(--c);border-color:var(--c)}
 .pass[aria-pressed="true"] .ck::after{content:"";width:8px;height:5px;border:2px solid var(--surface);border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
+.pq{display:block;max-width:none;width:100%;margin:12px 0 8px}
+#passResults:empty{display:none}
 .bar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-top:18px}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--surface)}
 .seg button{border:0;background:none;color:var(--ink);padding:8px 12px;font:600 .84rem var(--body);cursor:pointer}
@@ -175,6 +177,8 @@ footer{margin-top:40px;font-size:.78rem;color:var(--muted);border-top:1px solid 
     <h2 id="mp">My passes</h2>
     <p class="hint" id="mphint">Pick every pass you hold. Your mountains show below, ranked by fresh snow. Saved in this browser.</p>
     <div class="pass-grid" id="passes"></div>
+    <input id="pq" class="search pq" type="search" placeholder="Find your pass: Aspen Snowmass, Loveland, Epic Day, Ikon Session…" aria-label="Search for a pass">
+    <div class="pass-grid" id="passResults"></div>
   </section>
 
   <div class="bar">
@@ -304,16 +308,19 @@ const WARM_TODAY=true; // flip when the daily refresh finds cold weather
 /* CONDITIONS_END */
 
 const PASSES=[
- {id:"epic",name:"Epic Pass",short:"Epic",c:"var(--epic)"},
- {id:"epiclocal",name:"Epic Local",short:"Local",c:"var(--epiclocal)"},
- {id:"summit",name:"Summit Value",short:"Sum­mit",c:"var(--summit)"},
- {id:"ikon",name:"Ikon Pass",short:"Ikon",c:"var(--ikon)"},
- {id:"ikonbase",name:"Ikon Base",short:"Base",c:"var(--ikonbase)"},
- {id:"mc",name:"Mountain Collective",short:"MC",c:"var(--mc)"},
- {id:"indy",name:"Indy Pass",short:"Indy",c:"var(--indy)"},
- {id:"gems",name:"Gems",short:"Gems",c:"var(--gems)"},
- {id:"power",name:"Power Pass",short:"Power",c:"var(--power)"},
- {id:"none",name:"Resort tickets only",short:"Tix",c:"var(--none)"}
+ {id:"epic",name:"Epic Pass",short:"Epic",c:"var(--epic)",f:1,kw:"vail resorts"},
+ {id:"ikon",name:"Ikon Pass",short:"Ikon",c:"var(--ikon)",f:1,kw:"alterra"},
+ {id:"epiclocal",name:"Epic Local",short:"Local",c:"var(--epiclocal)",f:1,kw:"vail resorts"},
+ {id:"ikonbase",name:"Ikon Base",short:"Base",c:"var(--ikonbase)",f:1,kw:"alterra"},
+ {id:"indy",name:"Indy Pass",short:"Indy",c:"var(--indy)",f:1,kw:"independent indy+"},
+ {id:"mc",name:"Mountain Collective",short:"MC",c:"var(--mc)",f:1,kw:""},
+ {id:"aspen",name:"Aspen Snowmass Pass",short:"ASP",c:"var(--mc)",f:1,kw:"aspen mountain highlands buttermilk snowmass premier flex 4 mountains"},
+ {id:"gems",name:"Gems",short:"Gems",c:"var(--gems)",f:1,kw:"colorado ski country cscusa teen parent discount card"},
+ {id:"summit",name:"Summit Value",short:"Sum\u00admit",c:"var(--summit)",kw:"epic keystone breckenridge"},
+ {id:"epicday",name:"Epic Day Pass",short:"Day",c:"var(--epic)",kw:"epic 1 2 3 4 5 6 7 day"},
+ {id:"ikonsession",name:"Ikon Session Pass",short:"Sess",c:"var(--ikon)",kw:"ikon 2 3 4 day"},
+ {id:"power",name:"Power Pass",short:"Power",c:"var(--power)",kw:"purgatory mountain capital partners"},
+ {id:"none",name:"Resort tickets only",short:"Tix",c:"var(--none)",kw:"independent lift ticket"}
 ];
 const G=q=>"https://www.google.com/search?q="+encodeURIComponent(q+" webcams");
 const BV="10 days, shared with Beaver Creek", VB="10 days, shared with Vail";
@@ -367,6 +374,26 @@ const R=[
  {id:"kendall",n:"Kendall Mountain",r:"Silverton",draw:1,p:{none:"Own tickets"},url:"https://opensnow.com/location/kendall/cams",src:"OpenSnow",cams:[["Silverton Looking North",0],["Silverton Looking South",0]]},
  {id:"hesperus",n:"Hesperus",r:"Durango",draw:1,p:{none:"Own tickets"},url:"https://www.ski-hesperus.com/mountain-cam/",src:"official",cams:[["Mountain Cam",0]]}
 ];
+// Each resort's own season pass, plus a few published partner perks
+const OWN_ABBR=n=>n.replace(/Mountain|Ski|Hill|Ranch|Resort|Park/g,"").trim().split(/\s+/).map(w=>w[0]).join("").slice(0,3).toUpperCase()||n.slice(0,3).toUpperCase();
+R.forEach(r=>{
+  if(r.id==="aspen-snowmass"){r.p.aspen="Unlimited at all 4 mountains (Flex: 4–7 days)";return}
+  if(r.id==="purgatory")return; // Purgatory's own pass is the Power Pass
+  const id="own-"+r.id;
+  PASSES.push({id,name:r.n+" Season Pass",short:OWN_ABBR(r.n),c:"var(--none)",kw:r.n+" season pass "+r.r,own:1});
+  r.p[id]="Unlimited";
+});
+const RX=Object.fromEntries(R.map(r=>[r.id,r]));
+// Monarch season pass partner days (2026-27)
+RX["copper"].p["own-monarch"]="3 free days, holiday blackouts";
+RX["purgatory"].p["own-monarch"]="3 free days";
+RX["powderhorn"].p["own-monarch"]="Partner access, holiday blackouts";
+// Epic Day Pass tiers in Colorado
+["vail","beaver-creek","breckenridge"].forEach(k=>RX[k].p.epicday="Days on the All Resorts tier");
+["keystone","crested-butte"].forEach(k=>RX[k].p.epicday="Days on the 32 or All Resorts tier");
+RX["telluride"].p.epicday="Counts toward 4–7 day passes";
+// Ikon Session Pass
+["winter-park","copper","steamboat","eldora","a-basin"].forEach(k=>RX[k].p.ikonsession="Session days, blackouts apply");
 // Base-area elevations (ft), used to flag where rain can fall at the bottom
 const ELEV={"vail":8120,"beaver-creek":8100,"breckenridge":9600,"keystone":9280,"crested-butte":9375,"telluride":8725,"aspen-snowmass":7945,"steamboat":6900,"winter-park":9000,"copper":9712,"a-basin":10780,"eldora":9200,"loveland":10800,"echo":10050,"granby":8202,"powderhorn":8200,"sunlight":7885,"howelsen":6696,"cooper":10500,"monarch":10790,"purgatory":8793,"wolf-creek":10300,"silverton":10400,"kendall":9300,"hesperus":8100};
 // Peak dates (holiday blackouts shared across passes) for the crowd estimate
@@ -402,16 +429,24 @@ function crowd(r,c){
 }
 const pct=c=>c&&c.runs?Math.round(c.runs[0]/c.runs[1]*100):-1;
 
+function passBtn(p){
+  const n=R.filter(r=>r.p[p.id]).length;
+  const b=document.createElement("button");b.type="button";b.className="pass";b.style.setProperty("--c",p.c);
+  b.setAttribute("aria-pressed",mine.has(p.id));
+  b.innerHTML='<span class="badge" aria-hidden="true">'+p.short+'</span><span><span class="nm">'+esc(p.name)+'</span><br><span class="ct">'+n+(n===1?" resort":" in CO")+'</span></span><span class="ck" aria-hidden="true"></span>';
+  b.onclick=()=>{mine.has(p.id)?mine.delete(p.id):mine.add(p.id);save("myPasses",[...mine]);render()};
+  return b;
+}
 function renderPasses(){
   const box=document.getElementById("passes");box.innerHTML="";
-  PASSES.forEach(p=>{
-    const n=R.filter(r=>r.p[p.id]).length;
-    const b=document.createElement("button");b.type="button";b.className="pass";b.style.setProperty("--c",p.c);
-    b.setAttribute("aria-pressed",mine.has(p.id));
-    b.innerHTML='<span class="badge" aria-hidden="true">'+p.short+'</span><span><span class="nm">'+esc(p.name)+'</span><br><span class="ct">'+n+' in CO</span></span><span class="ck" aria-hidden="true"></span>';
-    b.onclick=()=>{mine.has(p.id)?mine.delete(p.id):mine.add(p.id);save("myPasses",[...mine]);render()};
-    box.appendChild(b);
-  });
+  PASSES.filter(p=>p.f||mine.has(p.id)).forEach(p=>box.appendChild(passBtn(p)));
+  const pq=document.getElementById("pq").value.trim().toLowerCase();
+  const res=document.getElementById("passResults");res.innerHTML="";
+  if(pq){
+    const hits=PASSES.filter(p=>!p.f&&!mine.has(p.id)&&(p.name+" "+p.kw).toLowerCase().includes(pq)).slice(0,9);
+    if(!hits.length)res.innerHTML='<p class="hint" style="margin:0">No pass matches "'+esc(pq)+'". Try a resort name.</p>';
+    hits.forEach(p=>res.appendChild(passBtn(p)));
+  }
 }
 
 function render(){
@@ -431,7 +466,7 @@ function render(){
 
   const names=[...mine].map(id=>PASSES.find(p=>p.id===id).name);
   document.getElementById("vt").textContent=mine.size?"My mountains":"All resorts";
-  document.getElementById("vs").textContent=(mine.size?names.join(" + ")+" · ":"")+list.length+" resorts, "+({snow:"most snow first",terrain:"most terrain open first",crowd:"least crowded first"})[sort];
+  document.getElementById("vs").textContent=(mine.size?names.join(" + ")+" · ":"")+list.length+(list.length===1?" resort, ":" resorts, ")+({snow:"most snow first",terrain:"most terrain open first",crowd:"least crowded first"})[sort];
   document.getElementById("mphint").textContent=mine.size?"Showing resorts on any of your passes. Tap a pass to add or remove it.":"Pick every pass you hold. Your mountains show below, ranked by fresh snow. Saved in this browser.";
 
   const out=document.getElementById("out");out.innerHTML="";
@@ -498,6 +533,7 @@ wx.append(h,p1,p2);
 const d=new Date(CONDITIONS.asOf+"T12:00:00");
 document.getElementById("asof").textContent="Conditions as of "+d.toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"})+" · "+CONDITIONS.source;
 document.getElementById("q").addEventListener("input",render);
+document.getElementById("pq").addEventListener("input",renderPasses);
 document.getElementById("openOnly").addEventListener("change",render);
 render();
 
