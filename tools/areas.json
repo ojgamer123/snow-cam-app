@@ -1,0 +1,165 @@
+{
+ "_about": "Named areas per resort, defined by the OpenStreetMap lift names that serve them. 'sides' groups areas into the views shown as buttons (first side = default view). Built into runs/<id>.json by tools/build_areas.py.",
+ "vail": {
+  "sides": {"Front Side": ["Lionshead", "Mid-Vail", "Game Creek Bowl", "Golden Peak", "Northwoods"], "Back Bowls": ["Sun Up & Sun Down Bowls", "Tea Cup & China Bowls", "Siberia & Mongolia"], "Blue Sky Basin": ["Blue Sky Basin"]},
+  "areas": {
+   "Lionshead": ["Eagle Bahn Gondola", "Born Free Express Lift", "Pride Express Lift", "Little Eagle"],
+   "Mid-Vail": ["Mountain Top Express Lift", "Avanti Express Lift", "Wildwood Express Lift", "Gondola One"],
+   "Game Creek Bowl": ["Game Creek Express Lift"],
+   "Golden Peak": ["Riva Bahn Express Lift", "Golden Peak"],
+   "Northwoods": ["Northwoods Express Lift", "Highline Express Lift"],
+   "Sun Up & Sun Down Bowls": ["Sun Up Express Lift", "Sun Down Express"],
+   "Tea Cup & China Bowls": ["Tea Cup Express Lift"],
+   "Siberia & Mongolia": ["Orient Express Lift", "Mongolia"],
+   "Blue Sky Basin": ["Skyline Express Lift", "Earl's Express Lift", "Pete's Express Lift"]
+  }
+ },
+ "breckenridge": {
+  "areas": {
+   "Peak 6": ["Kensho SuperChair", "Zendo Chair"],
+   "Peak 7": ["Independence SuperChair"],
+   "Peak 8": ["Colorado SuperChair", "Rocky Mountain SuperChair", "6-Chair"],
+   "Imperial & Horseshoe Bowls": ["Imperial SuperChair", "Horseshoe Bowl T-Bar"],
+   "Peak 9": ["QuickSilver SuperChair", "Beaver Run SuperChair", "Mercury SuperChair", "A-Chair", "C-Chair"],
+   "Peak 10": ["Falcon SuperChair"]
+  }
+ },
+ "snowmass": {
+  "areas": {
+   "Big Burn": ["Big Burn", "Sheer Bliss"],
+   "The Cirque": ["Cirque T-Bar"],
+   "Hanging Valley": ["High Alpine"],
+   "Elk Camp": ["Elk Camp", "Elk Camp Gondola", "Alpine Springs"],
+   "Sam's Knob": ["Sam's Knob", "Scooper"],
+   "Campground": ["Campground"],
+   "Two Creeks": ["Two Creeks"]
+  }
+ },
+ "beaver-creek": {
+  "areas": {
+   "Beaver Creek Mountain": ["Centennial Express Lift", "Upper Beaver Creek Mountain Express Lift", "Cinch Express Lift"],
+   "Birds of Prey": ["Birds of Prey Express Lift"],
+   "Grouse Mountain": ["Grouse Mountain Express Lift"],
+   "Larkspur Bowl": ["Larkspur Express Lift"],
+   "Rose Bowl": ["Rose Bowl Express Lift"],
+   "Bachelor Gulch": ["Bachelor Gulch Express Lift"],
+   "Arrowhead": ["Arrow Bahn Express Lift"],
+   "McCoy Park": ["Mccoy Park Express Lift"]
+  }
+ },
+ "copper": {
+  "sides": {"Front Side": ["West Village", "Center Village", "East Village"], "Back Bowls": ["Copper Bowl", "Spaulding & Tucker"]},
+  "areas": {
+   "West Village": ["Woodward Express", "Lumberjack"],
+   "Center Village": ["American Eagle", "American Flyer", "Timberline Express"],
+   "East Village": ["Super Bee", "Excelerator", "Kokomo Express", "Alpine"],
+   "Copper Bowl": ["Mountain Chief", "Blackjack"],
+   "Spaulding & Tucker": ["Resolution", "Storm King"]
+  }
+ },
+ "keystone": {
+  "sides": {"Front Side": ["Dercum Mountain"], "Back Side": ["North Peak", "The Outback", "Bergman Bowl"]},
+  "areas": {
+   "Dercum Mountain": ["Peru Express", "Montezuma Express", "Summit Express", "River Run Gondola", "Ranger"],
+   "North Peak": ["Santiago Express"],
+   "The Outback": ["Outback Express", "Wayback"],
+   "Bergman Bowl": ["Bergman Express"]
+  }
+ },
+ "a-basin": {
+  "sides": {"Front Side": ["Front Side", "Pallavicini", "The Beavers"], "Montezuma Bowl": ["Montezuma Bowl"]},
+  "areas": {
+   "Front Side": ["Black Mountain Express", "Lenawee Express", "Molly Hogan Lift"],
+   "Pallavicini": ["Pallavicini Lift"],
+   "The Beavers": ["Beavers"],
+   "Montezuma Bowl": ["Zuma Lift"]
+  }
+ },
+ "aspen-highlands": {
+  "areas": {
+   "Lower Mountain": ["Exhibition"],
+   "Upper Mountain": ["Loge Peak", "Cloud Nine"],
+   "Highland Bowl & Deep Temerity": ["Deep Temerity"],
+   "Thunderbowl": ["Thunderbowl"]
+  }
+ },
+ "aspen-mountain": {
+  "areas": {
+   "Ruthie's": ["Ruthie's", "F.I.S."],
+   "Hero's": ["Hero's"],
+   "Bell Mountain & Copper Bowl": ["Ajax Express", "Silver Queen"]
+  }
+ },
+ "steamboat": {
+  "areas": {
+   "Christie Peak": ["Christie Peak Express"],
+   "Thunderhead": ["Thunderhead Express", "Steamboat Gondola"],
+   "Sunshine": ["Sunshine Express"],
+   "Storm Peak": ["Storm Peak Express"],
+   "Morningside": ["Morningside Lift"],
+   "Pioneer Ridge": ["Pony Express"],
+   "Sundown & Mahogany Ridge": ["Sundown Express", "Mahogany Ridge Express"]
+  }
+ },
+ "winter-park": {
+  "areas": {
+   "Winter Park": ["Gemini Express", "Explorer Express", "Olympia Express", "Prospector Express"],
+   "Mary Jane": ["Super Gauge Express", "Iron Horse", "Challenger"],
+   "Parsenn Bowl": ["Panoramic Express"],
+   "Eagle Wind": ["Eagle Wind"],
+   "Vasquez Ridge": ["Wild Spur Express"]
+  }
+ },
+ "telluride": {
+  "sides": {"Mountain Village": ["Mountain Village", "Gold Hill & See Forever", "Prospect Bowl", "Revelation Bowl"], "Town Side": ["Front Face"]},
+  "areas": {
+   "Front Face": ["Plunge Lift", "Lift 7", "Oak Street Lift"],
+   "Mountain Village": ["Village Express", "Sunshine Express", "Polar Queen Express"],
+   "Gold Hill & See Forever": ["Gold Hill Express", "Apex Lift"],
+   "Prospect Bowl": ["Prospect Express"],
+   "Revelation Bowl": ["Revelation Lift"]
+  }
+ },
+ "crested-butte": {
+  "areas": {
+   "Base Area": ["Silver Queen Express Lift", "Red Lady Express Lift", "Painter Boy Lift"],
+   "Paradise Bowl": ["Paradise Express Lift"],
+   "North Face": ["North Face Lift"],
+   "Headwall": ["The High Lift"],
+   "East River": ["East River Express Lift"],
+   "Teocalli": ["Teocalli Lift"]
+  }
+ },
+ "loveland": {
+  "areas": {
+   "Loveland Basin": ["Chet's Dream", "Lift 2", "Lift 4", "Lift 6", "Ptarmigan Lift"],
+   "The Ridge (Lift 9)": ["Lift 9", "Lift 8"],
+   "Loveland Valley": ["Lift 3", "Lift 7"]
+  }
+ },
+ "purgatory": {
+  "sides": {"Front Side": ["Front Side", "Legends"], "Back Side": ["Back Side"]},
+  "areas": {
+   "Front Side": ["Purgatory Village Express #1", "Engineer Lift #2", "Needles Lift #6", "Columbine Lift #9"],
+   "Legends": ["Legends Express #8"],
+   "Back Side": ["Hermosa Park Express #3"]
+  }
+ },
+ "wolf-creek": {
+  "areas": {
+   "Alberta": ["Alberta Lift"],
+   "Treasure": ["Treasure Stoke Chairlift"],
+   "Bonanza": ["Bonanza Chair"],
+   "Raven": ["Raven Lift"],
+   "Lynx": ["Lynx Lift"],
+   "Elma & Nova": ["Elma Lift", "Nova Lift"]
+  }
+ },
+ "monarch": {
+  "areas": {
+   "Panorama": ["Panorama"],
+   "Breezeway & Mirkwood": ["Breezeway"],
+   "Garfield": ["Garfield"]
+  }
+ }
+}

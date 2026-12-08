@@ -2,8 +2,8 @@
 <title>Colorado Snow Cams</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700;800;900&display=swap">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.24.1/dist/maplibre-gl.css">
+<script src="https://unpkg.com/maplibre-gl@5.24.1/dist/maplibre-gl.js"></script>
 <style>
 /* Layout: trail-map look (white page, navy sign header, green/blue/black crowd symbols), "my passes" picker, conditions-ranked resort cards with cams tucked inside */
 :root{
@@ -177,20 +177,32 @@ table.src a{color:var(--accent)}
 .map-bar button{font:700 .85rem var(--body);padding:8px 12px;border:1.5px solid var(--ink);border-radius:2px;background:#fff;color:var(--ink);cursor:pointer}
 .map-bar button:hover{background:var(--chip)}
 #tmap{height:min(72vh,680px);min-height:380px;border:1.5px solid var(--ink);border-radius:2px;background:#eef1f3}
-#tmap .leaflet-tile-pane{filter:saturate(.55) brightness(1.06)}
-#tmap.zoomed .leaflet-tile-pane{filter:saturate(.3) brightness(1.12) contrast(.85);opacity:.8}
-.leaflet-container{font-family:var(--body)}
-.leaflet-tooltip.run-tip{font:600 .8rem var(--body);border-radius:2px;padding:4px 8px}
-.leaflet-tooltip.pin-tip{font:700 .78rem var(--body);border-radius:2px;padding:2px 6px;background:#fff;border:1px solid var(--ink);box-shadow:none}
-.leaflet-tooltip.pin-tip::before{display:none}
+.maplibregl-map{font-family:var(--body)}
+.run-tip .maplibregl-popup-content{font:600 .8rem var(--body);border-radius:2px;padding:4px 8px;border:1px solid var(--ink);box-shadow:none}
+.run-tip .maplibregl-popup-tip{display:none}
+.pin{width:16px;height:16px;padding:0;border-radius:50%;border:2px solid #fff;background:var(--closed);box-shadow:0 0 0 1px var(--ink);cursor:pointer;position:relative}
+.pin.on{background:var(--good)}
+.pin span{display:none;position:absolute;bottom:20px;left:50%;transform:translateX(-50%);white-space:nowrap;font:700 .76rem var(--body);background:#fff;color:var(--ink);border:1px solid var(--ink);border-radius:2px;padding:2px 6px}
+.pin:hover span,.pin:focus-visible span{display:block}
+.area-lab{font:800 .7rem var(--display);text-transform:uppercase;letter-spacing:.03em;background:var(--navy);color:#fff;border:0;border-bottom:3px solid var(--sign);border-radius:2px;padding:4px 7px 2px;cursor:pointer;white-space:nowrap;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.area-lab:hover{background:var(--accent)}
+.cam-pt{width:24px;height:24px;padding:3px;border-radius:50%;border:2px solid var(--navy);background:#fff;color:var(--navy);cursor:pointer;display:grid;place-items:center;box-shadow:0 1px 3px rgba(0,0,0,.35)}
+.cam-pt svg{width:14px;height:14px}
+.cam-pt.stake{border-color:var(--stake);color:var(--stake)}
+.cam-pt:hover{background:var(--navy);color:#fff}
+.cam-pt.stake:hover{background:var(--stake);color:#fff}
+.maplibregl-ctrl-group.rot button{font:700 1.05rem/1 var(--body);color:var(--ink)}
+#mapSides button[aria-pressed="true"]{background:var(--navy);color:#fff}
 .map-info{margin-top:12px;display:grid;gap:6px;font-size:.9rem}
 .map-info .big{font-family:var(--display);font-weight:800;font-size:1.15rem}
 .map-info .muted{color:var(--muted);font-size:.84rem}
 .legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:12px;font-size:.84rem;color:var(--muted)}
 .legend span{display:inline-flex;align-items:center;gap:6px}
 .legend i{display:inline-block;width:26px;height:0;border-top:4px solid}
-.legend i.closed{border-top:2.5px solid #8d969f}
+.legend i.closed{border-top:2.5px solid #6c7680}
 .legend i.lift{border-top:2px dashed #3b2a1a}
+.legend b.cam-key{display:inline-block;width:14px;height:14px;border-radius:50%;border:2px solid var(--navy);background:#fff}
+.legend b.cam-key.stake{border-color:var(--stake)}
 .legend i.pin{width:12px;height:12px;border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 1px var(--ink)}
 .maplink{display:inline-block;margin-top:10px;font-weight:700;font-size:.86rem;color:var(--accent)}
 footer{margin-top:40px;font-size:.78rem;color:var(--muted);border-top:1px solid var(--line);padding-top:14px;display:grid;gap:6px;max-width:90ch}
@@ -241,6 +253,7 @@ footer{margin-top:40px;font-size:.78rem;color:var(--muted);border-top:1px solid 
     <div class="map-bar">
       <select id="mapPick" aria-label="Pick a resort"><option value="">All Colorado resorts</option></select>
       <button type="button" id="mapAll" hidden>← All resorts</button>
+      <div class="seg" role="group" aria-label="Mountain side" id="mapSides" hidden></div>
     </div>
     <div id="tmap" role="region" aria-label="Map of Colorado ski resorts"></div>
     <div class="legend" aria-label="Map key">
@@ -250,6 +263,8 @@ footer{margin-top:40px;font-size:.78rem;color:var(--muted);border-top:1px solid 
       <span><i style="border-top-style:dashed;border-color:#111"></i>Expert (open)</span>
       <span><i class="closed"></i>Closed</span>
       <span><i class="lift"></i>Lift</span>
+      <span><b class="cam-key"></b>Cam (tap to view)</span>
+      <span><b class="cam-key stake"></b>Snow stake cam</span>
       <span><i class="pin" style="background:var(--good)"></i>Resort open</span>
       <span><i class="pin" style="background:var(--closed)"></i>Not open yet</span>
     </div>
@@ -679,77 +694,173 @@ function route(){
   if(v==="map")TrailMap.show(decodeURIComponent(h.slice(5)));
 }
 window.addEventListener("hashchange",route);
-/* Trail map: run lines and lifts from OpenStreetMap (runs/<id>.json); open runs matched by name to each resort's official report */
+/* Trail map (3D): MapLibre GL. Run and lift lines from OpenStreetMap (runs/<id>.json); open runs matched by name to each
+   resort's official report. Resort views face uphill (lifts at the bottom); bearings come from tools/build_areas.py. */
 const TrailMap=(()=>{
-  const COL={novice:"#1a8f45",easy:"#1a8f45",intermediate:"#1f5fbf",advanced:"#111",expert:"#111",freeride:"#111",extreme:"#111"};
   const DIFF={novice:"Beginner",easy:"Easy",intermediate:"Intermediate",advanced:"Advanced",expert:"Expert",freeride:"Expert (off-piste)",extreme:"Extreme"};
   const NAME=Object.fromEntries(R.map(r=>[r.id,r.n]));
-  let map,idx,pins,layer,cur=null;const cache={};
+  const OSMA='&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors';
+  let map,idx,ready,cur=null,data=null,focus=null,pinEls=[],labEls=[],camEls=[],hoverId=null;const cache={};
   const fmtD=d=>new Date(d+"T12:00:00").toLocaleDateString("en-US",{month:"short",day:"numeric"});
-  const ll=b=>[[b[1],b[0]],[b[3],b[2]]];
+  const empty={type:"FeatureCollection",features:[]};
   function isOpen(id){const s=idx[id]&&idx[id].s,c=CONDITIONS.resorts[id];if(s)return s.closed?false:(s.open>0||!!(s.countOnly&&s.countOnly[0]));return !!(c&&c.s==="open")}
   function runsTxt(id){const s=idx[id]&&idx[id].s;if(!s)return"";if(s.countOnly)return s.countOnly[0]+" of "+s.countOnly[1]+" runs";if(s.closed)return s.closed;return s.open+" of "+s.n+" runs"}
+  const COLOR=["match",["get","d"],["novice","easy"],"#1a8f45","intermediate","#1f5fbf","#111"];
+  const W=(a,b)=>["interpolate",["linear"],["zoom"],11,a,15,b];
+  function style(){return{version:8,
+    sources:{
+      osm:{type:"raster",tiles:["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],tileSize:256,maxzoom:19,attribution:OSMA},
+      topo:{type:"raster",tiles:["a","b","c"].map(s=>"https://"+s+".tile.opentopomap.org/{z}/{x}/{y}.png"),tileSize:256,maxzoom:17,attribution:OSMA+', <a href="https://opentopomap.org" target="_blank" rel="noopener">OpenTopoMap</a> (CC-BY-SA)'},
+      dem:{type:"raster-dem",tiles:["https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"],encoding:"terrarium",tileSize:256,maxzoom:15,attribution:'Terrain: <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Mapzen/AWS</a>'},
+      hs:{type:"raster-dem",tiles:["https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"],encoding:"terrarium",tileSize:256,maxzoom:15},
+      runs:{type:"geojson",data:empty},lifts:{type:"geojson",data:empty},areas:{type:"geojson",data:empty,generateId:true}},
+    layers:[
+      {id:"osm",type:"raster",source:"osm",paint:{"raster-saturation":-.45,"raster-brightness-min":.05}},
+      {id:"topo",type:"raster",source:"topo",layout:{visibility:"none"},paint:{"raster-saturation":-.3,"raster-contrast":-.08,"raster-brightness-min":.08}},
+      {id:"hill",type:"hillshade",source:"hs",layout:{visibility:"none"},paint:{"hillshade-exaggeration":.35,"hillshade-shadow-color":"#5a6470"}},
+      {id:"area-fill",type:"fill",source:"areas",paint:{"fill-color":"#0c2d57","fill-opacity":["case",["boolean",["feature-state","hover"],false],.08,0]}},
+      {id:"area-line",type:"line",source:"areas",paint:{"line-color":"#0c2d57","line-width":2,"line-dasharray":[2,2],"line-opacity":["case",["boolean",["feature-state","hover"],false],.9,0]}},
+      {id:"closed-fill",type:"fill",source:"runs",filter:["all",["==",["get","a"],1],["!=",["get","o"],1]],paint:{"fill-color":"#8d969f","fill-opacity":.15}},
+      {id:"closed",type:"line",source:"runs",filter:["all",["!=",["get","a"],1],["!=",["get","o"],1]],paint:{"line-color":"#6c7680","line-width":W(1.8,3.2),"line-opacity":.9}},
+      {id:"open-fill",type:"fill",source:"runs",filter:["all",["==",["get","a"],1],["==",["get","o"],1]],paint:{"fill-color":COLOR,"fill-opacity":.3}},
+      {id:"open-case",type:"line",source:"runs",filter:["all",["!=",["get","a"],1],["==",["get","o"],1]],layout:{"line-cap":"round","line-join":"round"},paint:{"line-color":"#fff","line-width":W(6,11)}},
+      {id:"open",type:"line",source:"runs",filter:["all",["!=",["get","a"],1],["==",["get","o"],1],["!",["in",["get","d"],["literal",["expert","freeride","extreme"]]]]],layout:{"line-cap":"round","line-join":"round"},paint:{"line-color":COLOR,"line-width":W(3,6)}},
+      {id:"open-ex",type:"line",source:"runs",filter:["all",["!=",["get","a"],1],["==",["get","o"],1],["in",["get","d"],["literal",["expert","freeride","extreme"]]]],paint:{"line-color":"#111","line-width":W(3,6),"line-dasharray":[2,1.2]}},
+      {id:"lifts",type:"line",source:"lifts",paint:{"line-color":"#3b2a1a","line-width":W(1.5,2.5),"line-dasharray":[3,2]}}
+    ]}}
   async function init(){
-    if(map)return true;
-    if(!window.L){$("mapInfo").innerHTML='<div>The map could not load. Check your connection and refresh the page.</div>';return false}
-    idx=await fetch("runs/index.json").then(r=>r.json());
-    map=L.map("tmap",{zoomSnap:.5,scrollWheelZoom:false,maxZoom:17}).setView([39.2,-106.2],7);
-    const OSMA='&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors';
-    const light=L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:OSMA});
-    const topo=L.tileLayer("https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png",{maxZoom:17,maxNativeZoom:17,attribution:OSMA+', <a href="https://opentopomap.org" target="_blank" rel="noopener">OpenTopoMap</a> (CC-BY-SA)'});
-    const base=()=>{const z=map.getZoom()>=11.5;$("tmap").classList.toggle("zoomed",z);const on=z?topo:light,off=z?light:topo;if(!map.hasLayer(on)){on.addTo(map);off.remove()}};
-    map.on("zoomend",base);base();
-    pins=L.layerGroup().addTo(map);layer=L.layerGroup().addTo(map);
-    const ids=Object.keys(idx).filter(id=>NAME[id]).sort((a,b)=>NAME[a].localeCompare(NAME[b]));
-    $("mapPick").insertAdjacentHTML("beforeend",ids.map(id=>'<option value="'+id+'">'+esc(NAME[id])+'</option>').join(""));
-    ids.forEach(id=>{
-      const o=isOpen(id),t=runsTxt(id);
-      L.circleMarker(idx[id].c,{radius:8,weight:2,color:"#fff",fillColor:o?"#1b7a3a":"#6b7680",fillOpacity:1})
-        .bindTooltip(esc(NAME[id])+(t?" · "+esc(t):""),{className:"pin-tip",direction:"top",offset:[0,-8]})
-        .on("click",()=>{location.hash="#map/"+id}).addTo(pins);
-    });
-    $("mapPick").onchange=e=>{location.hash=e.target.value?"#map/"+e.target.value:"#map"};
-    $("mapAll").onclick=()=>{location.hash="#map"};
-    return true;
+    if(ready)return ready;
+    return ready=(async()=>{
+      if(!window.maplibregl){$("mapInfo").innerHTML='<div>The map could not load. Check your connection and refresh the page.</div>';return false}
+      idx=await fetch("runs/index.json").then(r=>r.json());
+      map=new maplibregl.Map({container:"tmap",style:style(),center:[-106.2,39.1],zoom:6.3,maxZoom:17,maxPitch:70,scrollZoom:false,centerClampedToGround:false,attributionControl:{compact:true}});
+      map.addControl(new maplibregl.NavigationControl({visualizePitch:true}),"bottom-left");
+      map.getContainer().addEventListener("click",e=>{const c=e.target.closest(".maplibregl-ctrl-compass");if(!c||!data)return;e.stopPropagation();e.preventDefault();side(-2)},true);
+      map.addControl({onAdd(){const g=document.createElement("div");g.className="maplibregl-ctrl maplibregl-ctrl-group rot";
+        g.innerHTML='<button type="button" aria-label="Turn left" title="Turn left">↺</button><button type="button" aria-label="Turn right" title="Turn right">↻</button>';
+        const [l,r]=g.querySelectorAll("button");l.onclick=()=>map.easeTo({bearing:map.getBearing()-45,duration:600});r.onclick=()=>map.easeTo({bearing:map.getBearing()+45,duration:600});return g},onRemove(){}},"bottom-left");
+      await new Promise(r=>map.once("load",r));
+      const ids=Object.keys(idx).filter(id=>NAME[id]).sort((a,b)=>NAME[a].localeCompare(NAME[b]));
+      $("mapPick").insertAdjacentHTML("beforeend",ids.map(id=>'<option value="'+id+'">'+esc(NAME[id])+'</option>').join(""));
+      pinEls=ids.map(id=>{
+        const b=document.createElement("button");b.type="button";b.className="pin"+(isOpen(id)?" on":"");
+        const t=runsTxt(id);b.title=NAME[id]+(t?" · "+t:"");b.setAttribute("aria-label",b.title);
+        b.innerHTML='<span>'+esc(NAME[id])+'</span>';b.onclick=()=>{location.hash="#map/"+id};
+        return new maplibregl.Marker({element:b}).setLngLat([idx[id].c[1],idx[id].c[0]]);
+      });
+      $("mapPick").onchange=e=>{location.hash=e.target.value?"#map/"+e.target.value:"#map"};
+      $("mapAll").onclick=()=>{location.hash="#map"};
+      const tip=new maplibregl.Popup({closeButton:false,closeOnClick:false,className:"run-tip",offset:10});
+      ["open","open-ex","closed","open-fill","closed-fill","lifts"].forEach(l=>{
+        map.on("mousemove",l,e=>{const p=e.features[0].properties;map.getCanvas().style.cursor="pointer";
+          tip.setLngLat(e.lngLat).setHTML(l==="lifts"?esc(p.n||"Lift"):(p.n?esc(p.n):"Unnamed run")+'<br>'+(DIFF[p.d]||"Run")+' · '+(p.o==1?'<b style="color:#1b7a3a">Open</b>':data&&data.status?"Closed":"No report")).addTo(map)});
+        map.on("mouseleave",l,()=>{tip.remove();map.getCanvas().style.cursor=""});
+      });
+      map.on("mousemove","area-fill",e=>{const f=e.features[0];if(hoverId!==f.id){if(hoverId!=null)map.setFeatureState({source:"areas",id:hoverId},{hover:false});hoverId=f.id;map.setFeatureState({source:"areas",id:hoverId},{hover:true})}});
+      map.on("mouseleave","area-fill",()=>{if(hoverId!=null)map.setFeatureState({source:"areas",id:hoverId},{hover:false});hoverId=null});
+      map.on("click","area-fill",e=>{const i=e.features[0].properties.i;if(focus!==i)area(i)});
+      return true;
+    })();
   }
+  function setBase(resort){
+    map.setLayoutProperty("osm","visibility",resort?"none":"visible");
+    map.setLayoutProperty("topo","visibility",resort?"visible":"none");
+    map.setLayoutProperty("hill","visibility",resort?"visible":"none");
+    map.setTerrain(resort?{source:"dem",exaggeration:1.35}:null);
+  }
+  // keep the map on the resort: after each fly-in, limit panning to the resort (plus where the camera is aiming)
+  function lock(){
+    if(!data)return;const b=data.bbox,c=map.getCenter(),px=(b[2]-b[0])*.6+.02,py=(b[3]-b[1])*.6+.015;
+    map.setMaxBounds([[Math.min(b[0]-px,c.lng-.01),Math.min(b[1]-py,c.lat-.01)],[Math.max(b[2]+px,c.lng+.01),Math.max(b[3]+py,c.lat+.01)]]);
+    map.setMinZoom(Math.min(10.5,map.getZoom()-.5));
+  }
+  let anim=0;
+  function groundEl(ll){const T=map.terrain;let e=0;if(T&&T.getElevationForLngLatZoom)for(const z of [13,12,11,10,9,8]){e=T.getElevationForLngLatZoom(maplibregl.LngLat.convert(ll),z);if(e)break}return e||0}
+  // Fly to an area: aim at its middle on the ground (with the real ground height), facing uphill
+  function fly(b,br,pitch){
+    pitch=pitch??55;
+    map.setMaxBounds(null);map.setMinZoom(null);
+    const cam=map.cameraForBounds([[b[0],b[1]],[b[2],b[3]]],{bearing:br,padding:30});
+    const tc=pitch?[(b[0]+b[2])/2,(b[1]+b[3])/2]:[cam.center.lng,cam.center.lat];
+    const end={c:tc,z:Math.min(cam.zoom+(pitch?0:-.1),pitch?14.5:16),b:br,p:pitch,e:groundEl(tc)};
+    const c0=map.getCenter(),st={c:[c0.lng,c0.lat],z:map.getZoom(),b:map.getBearing(),p:map.getPitch(),e:map.getCenterElevation?map.getCenterElevation():0};
+    let db=((end.b-st.b)%360+540)%360-180;
+    const far=Math.hypot(end.c[0]-st.c[0],end.c[1]-st.c[1])>.02,dip=far?Math.min(1.2,Math.abs(end.z-st.z)*.3+.6):0;
+    const id=++anim,t0=performance.now(),D=far?1800:1300,ez=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;
+    const step=now=>{
+      if(id!==anim)return;
+      const k=Math.min(1,(now-t0)/D),q=ez(k),L=(x,y)=>x+(y-x)*q;
+      map.jumpTo({center:[L(st.c[0],end.c[0]),L(st.c[1],end.c[1])],zoom:L(st.z,end.z)-dip*Math.sin(Math.PI*k),bearing:st.b+db*q,pitch:L(st.p,end.p),elevation:L(st.e,end.e)});
+      if(k<1)requestAnimationFrame(step);else lock();
+    };
+    requestAnimationFrame(step);
+  }
+  function clearLabels(){labEls.forEach(m=>m.remove());labEls=[]}
   function overview(){
-    cur=null;layer.clearLayers();pins.addTo(map);$("mapPick").value="";$("mapAll").hidden=true;
-    map.fitBounds([[37,-109],[40.6,-104.9]]);
-    const open=Object.keys(idx).filter(id=>NAME[id]&&isOpen(id)).length;
+    cur=null;data=null;focus=null;anim++;clearLabels();camEls.forEach(m=>m.remove());camEls=[];setBase(false);map.setMaxBounds(null);map.setMinZoom(null);if(map.getCenterElevation&&map.getCenterElevation())map.jumpTo({elevation:0});
+    ["runs","lifts","areas"].forEach(s=>map.getSource(s).setData(empty));
+    pinEls.forEach(m=>m.addTo(map));$("mapPick").value="";$("mapAll").hidden=true;$("mapSides").hidden=true;
+    map.flyTo({center:[-106.2,38.95],zoom:map.getContainer().clientWidth<600?5.6:6.4,bearing:0,pitch:0,duration:1200});
+    const all=Object.keys(idx).filter(id=>NAME[id]),open=all.filter(isOpen).length;
     $("mapSub").textContent="Open runs from each resort's official report";
-    $("mapInfo").innerHTML='<div class="big">'+open+' of '+Object.keys(idx).filter(id=>NAME[id]).length+' resorts open</div><div class="muted">Tap a pin or pick a resort to zoom in and see which runs are open today.</div>';
+    $("mapInfo").innerHTML='<div class="big">'+open+' of '+all.length+' resorts open</div><div class="muted">Tap a resort to see it in 3D, turned so you look up the mountain from the base.</div>';
+  }
+  function sides(){
+    const s=data.sides||[],el=$("mapSides");
+    const btns=['<button type="button" data-side="-2">Aerial view</button>'].concat(s.length?s.map((x,i)=>'<button type="button" data-side="'+i+'">'+esc(x.n)+'</button>'):['<button type="button" data-side="-1">3D view</button>']);
+    el.innerHTML=btns.join("");el.hidden=!btns.length;
+    el.querySelectorAll("button").forEach(b=>b.onclick=()=>side(+b.dataset.side));
+  }
+  function mark(){
+    $("mapSides").querySelectorAll("button").forEach(b=>{const i=+b.dataset.side;b.setAttribute("aria-pressed",focus==null&&i===cur.side)});
+    labEls.forEach((m,i)=>m.getElement().hidden=i===focus);
+  }
+  function side(i){
+    focus=null;cur.side=i;
+    if(i===-2){fly(data.bbox,data.view.br,0)}else{const v=i>=0&&data.sides?data.sides[i]:data.view;fly(v.b,v.br)}
+    mark();info();
+  }
+  function area(i){
+    focus=i;const a=data.areas[i];fly(a.b,a.br,50);mark();info();
   }
   async function resort(id){
-    cur=id;$("mapPick").value=id;$("mapAll").hidden=false;
+    cur={id,side:-2};$("mapPick").value=id;$("mapAll").hidden=false;
     const d=cache[id]||(cache[id]=await fetch("runs/"+id+".json").then(r=>r.json()));
-    if(cur!==id)return;
-    layer.clearLayers();
-    const st=d.status||null,all=!!(st&&st.all);
-    d.lifts.forEach(x=>L.polyline(x.g.map(p=>[p[1],p[0]]),{color:"#3b2a1a",weight:2,dashArray:"5 4",opacity:.85}).bindTooltip((x.n?esc(x.n):"Lift"),{className:"run-tip",sticky:true}).addTo(layer));
-    const closed=[],open=[];d.runs.forEach(x=>(x.o?open:closed).push(x));
-    const draw=(x,on)=>{
-      const pts=x.g.map(p=>[p[1],p[0]]),c=COL[x.d]||"#555",ex=/expert|freeride|extreme/.test(x.d||"");
-      const tip=(x.n?esc(x.n):"Unnamed run")+'<br>'+(DIFF[x.d]||"Run")+' · '+(on?'<b style="color:#1b7a3a">Open</b>':st?'Closed':'No report');
-      const o=on?{color:c,weight:5,opacity:1,dashArray:ex?"9 5":null,lineCap:"round"}:{color:"#8d969f",weight:2.5,opacity:.8};
-      if(on&&!x.a)L.polyline(pts,{color:"#fff",weight:9,opacity:.95,interactive:false}).addTo(layer);
-      const ln=(x.a?L.polygon(pts,{...o,weight:on?2.5:1.5,fillColor:on?c:"#8d969f",fillOpacity:on?.3:.15}):L.polyline(pts,o)).bindTooltip(tip,{className:"run-tip",sticky:true}).addTo(layer);
-      ln.on("mouseover",()=>{ln.setStyle({weight:(on?5:2.5)+3});ln.bringToFront()}).on("mouseout",()=>ln.setStyle({weight:x.a?(on?2.5:1.5):(on?5:2.5)}));
-    };
-    closed.forEach(x=>draw(x,false));open.forEach(x=>draw(x,true));
-    pins.remove();map.fitBounds(ll(d.bbox),{padding:[20,20]});
-    const c=CONDITIONS.resorts[id];let head,sub;
+    if(!cur||cur.id!==id)return;
+    data=d;focus=null;cur.side=-2;
+    pinEls.forEach(m=>m.remove());clearLabels();setBase(true);
+
+    map.getSource("runs").setData({type:"FeatureCollection",features:d.runs.map(x=>({type:"Feature",properties:{n:x.n||"",d:x.d||"",o:x.o?1:0,a:x.a?1:0,ar:x.ar??-1},geometry:x.a?{type:"Polygon",coordinates:[x.g]}:{type:"LineString",coordinates:x.g}}))});
+    map.getSource("lifts").setData({type:"FeatureCollection",features:d.lifts.filter(x=>x.g.length>1).map(x=>({type:"Feature",properties:{n:x.n||""},geometry:{type:"LineString",coordinates:x.g}}))});
+    const ar=d.areas||[];
+    map.getSource("areas").setData({type:"FeatureCollection",features:ar.map((a,i)=>({type:"Feature",properties:{i},geometry:{type:"Polygon",coordinates:[[...a.h,a.h[0]]]}}))});
+    camEls.forEach(m=>m.remove());
+    const R0=R.find(x=>x.id===id),lbList=R0?[...R0.cams].sort((a,b)=>b[1]-a[1]).filter(x=>x[2]):[];
+    camEls=(d.cams||[]).filter(c=>c.id).map(c=>{const b=document.createElement("button");b.type="button";b.className="cam-pt"+(c.s?" stake":"");
+      b.title=c.n+" (tap to view)";b.setAttribute("aria-label","View cam: "+c.n);
+      b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z" fill="currentColor"/><circle cx="12" cy="13" r="3.4" fill="#fff"/></svg>';
+      b.onclick=e=>{e.stopPropagation();openCam(id,Math.max(0,lbList.findIndex(x=>x[2]===c.id)))};
+      return new maplibregl.Marker({element:b}).setLngLat(c.ll).addTo(map)});
+    labEls=ar.map((a,i)=>{const b=document.createElement("button");b.type="button";b.className="area-lab";b.textContent=a.n;b.onclick=e=>{e.stopPropagation();area(i)};return new maplibregl.Marker({element:b}).setLngLat(a.c).addTo(map)});
+    sides();mark();fly(d.bbox,d.view.br,0);info();
+  }
+  function info(){
+    const id=cur.id,d=data,st=d.status||null,all=!!(st&&st.all),c=CONDITIONS.resorts[id];let head,sub;
     if(!st){head=c&&c.s==="open"?"Open":"Not open yet"+(c&&c.open?" · opens "+esc(c.open):"");sub="We haven't checked which runs are open here yet, so every run is shown faded.";}
     else if(st.countOnly){head=st.countOnly[0]+" of "+st.countOnly[1]+" runs open";sub="The resort only reports how many runs are open, not which ones, so runs are shown faded.";}
     else if(st.closed){head="Not open yet · "+esc(st.closed);sub="No runs open today.";}
     else{head=(all?"All ":"")+st.open+" of "+st.n+" runs open";sub=all?"The resort reports 100% of its terrain open.":"";}
-    const srcTxt=st?'Official report: '+esc(st.src)+', '+fmtD(st.d):"";
-    const um=d.status&&d.status.unmapped;
+    let areaHtml="";
+    if(focus!=null){const a=d.areas[focus],rs=d.runs.filter(x=>x.ar===focus&&x.n),names=[...new Set(rs.map(x=>x.n))],on=[...new Set(rs.filter(x=>x.o).map(x=>x.n))];
+      areaHtml='<div class="big">'+esc(a.n)+(st&&!st.countOnly?' · '+on.length+' of '+names.length+' runs open':'')+'</div>'+(on.length&&on.length<=30?'<div>Open: '+on.map(esc).join(", ")+'</div>':"");}
+    else if(d.areas&&d.areas.length)areaHtml='<div class="muted">Drag to look around. Tap a named area (like '+esc(d.areas[d.areas.length>1?1:0].n)+') for a 3D close-up'+(d.sides?', or pick a side above to look up the mountain from its base':', or tap 3D view')+'. Use + and − to zoom. To turn and tilt, right-click and drag (or hold Ctrl and drag), use ↺ ↻, or drag the compass; on a phone, twist or drag with two fingers. Tap the compass to go back to the starting view. Tap a camera to see that cam.</div>';
+    const um=st&&st.unmapped;
     $("mapSub").textContent=NAME[id];
-    $("mapInfo").innerHTML='<div class="big">'+esc(NAME[id])+' · '+head+'</div>'+(sub?'<div>'+sub+'</div>':"")+
-      (um&&um.length?'<div class="muted">Also open, but not drawn on this map: '+um.map(esc).join(", ")+'.</div>':"")+
-      '<div class="muted">'+(srcTxt?srcTxt+'. ':'')+'Run lines come from OpenStreetMap and may not match the resort map exactly; when a report opens only part of a run, the whole run is highlighted. Always check the resort\'s own report before you go.</div>';
+    $("mapInfo").innerHTML=areaHtml+'<div class="'+(focus!=null?"muted":"big")+'">'+esc(NAME[id])+' · '+head+'</div>'+(sub&&focus==null?'<div>'+sub+'</div>':"")+
+      (um&&um.length&&focus==null?'<div class="muted">Also open, but not drawn on this map: '+um.map(esc).join(", ")+'.</div>':"")+
+      '<div class="muted">'+(st?'Official report: '+esc(st.src)+', '+fmtD(st.d)+'. ':'')+'Run lines come from OpenStreetMap and may not match the resort map exactly; when a report opens only part of a run, the whole run is highlighted. Always check the resort\'s own report before you go.</div>';
   }
-  return{async show(id){if(!(await init()))return;setTimeout(()=>map.invalidateSize(),0);if(id&&idx[id])resort(id);else overview()}};
+  return{async show(id){if(!(await init()))return;map.resize();if(id&&idx[id]){if(!cur||cur.id!==id)resort(id)}else overview()}};
 })();
 /* Sources table */
 (function(){
