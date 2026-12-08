@@ -757,6 +757,14 @@ const TrailMap=(()=>{
       idx=await fetch("runs/index.json").then(r=>r.json());
       map=new maplibregl.Map({container:"tmap",style:style(),center:[-106.2,39.1],zoom:6.3,maxZoom:17,maxPitch:70,scrollZoom:false,centerClampedToGround:false,attributionControl:{compact:true}});
       map.addControl(new maplibregl.NavigationControl({visualizePitch:true}),"bottom-left");
+      // trackpad: two-finger swipe left/right turns the map; up/down or pinch zooms (mouse wheel zooms too)
+      map.getContainer().addEventListener("wheel",e=>{
+        if(e.ctrlKey){e.preventDefault();anim++;const r=map.getCanvas().getBoundingClientRect();
+          map.zoomTo(Math.max(map.getMinZoom(),Math.min(map.getMaxZoom(),map.getZoom()-e.deltaY*.012)),{duration:0,around:map.unproject([e.clientX-r.left,e.clientY-r.top])});return}
+        if(Math.abs(e.deltaX)>Math.abs(e.deltaY)*1.2){e.preventDefault();anim++;map.setBearing(map.getBearing()+e.deltaX*.35);return}
+        if(e.deltaY){e.preventDefault();anim++;const r=map.getCanvas().getBoundingClientRect(),k=e.deltaMode===1?.15:.004;
+          map.zoomTo(Math.max(map.getMinZoom(),Math.min(map.getMaxZoom(),map.getZoom()-e.deltaY*k)),{duration:0,around:map.unproject([e.clientX-r.left,e.clientY-r.top])})}
+      },{passive:false});
       map.getContainer().addEventListener("click",e=>{const c=e.target.closest(".maplibregl-ctrl-compass");if(!c||!data)return;e.stopPropagation();e.preventDefault();side(-2)},true);
       map.addControl({onAdd(){const g=document.createElement("div");g.className="maplibregl-ctrl maplibregl-ctrl-group rot";
         g.innerHTML='<button type="button" aria-label="Turn left" title="Turn left">↺</button><button type="button" aria-label="Turn right" title="Turn right">↻</button>';
@@ -935,7 +943,7 @@ const TrailMap=(()=>{
       const bi=bestArea();
       areaHtml='<div class="stats-card"><div class="big">Areas at '+esc(NAME[id])+'</div>'+(bi!=null?'<div class="best">Best snow today (our estimate): <button type="button" class="linkish" data-area="'+bi+'">'+esc(d.areas[bi].n)+'</button></div>':'')+
         '<table class="area-tbl"><thead><tr><th>Area</th><th>Open</th><th>Groomed</th><th>Faces</th></tr></thead><tbody>'+d.areas.map((a,i)=>{const s2=areaStats(i);return '<tr><td><button type="button" class="linkish" data-area="'+i+'">'+esc(a.n)+'</button></td><td class="n">'+(st&&!st.countOnly&&!st.closed?s2.open.length+'/'+s2.runs.length:'–')+'</td><td class="n">'+(st&&st.groomed!=null?s2.groomed:'–')+'</td><td>'+s2.dir+'</td></tr>'}).join("")+'</tbody></table></div>';
-      areaHtml+='<div class="muted">Drag to look around. Tap a named area (like '+esc(d.areas[d.areas.length>1?1:0].n)+') for a 3D close-up'+(d.sides?', or pick a side above to look up the mountain from its base':', or tap 3D view')+'. Use + and − to zoom. To turn and tilt, right-click and drag (or hold Ctrl and drag), use ↺ ↻, or drag the compass; on a phone, twist or drag with two fingers. Tap the compass to go back to the starting view. Tap a camera to see that cam.</div>';}
+      areaHtml+='<div class="muted">Drag to look around. Tap a named area (like '+esc(d.areas[d.areas.length>1?1:0].n)+') for a 3D close-up'+(d.sides?', or pick a side above to look up the mountain from its base':', or tap 3D view')+'. Use + and − to zoom. On a trackpad, swipe two fingers left or right to turn and up or down (or pinch) to zoom; a mouse wheel zooms too. You can also right-click and drag or use ↺ ↻ to turn; on a phone, twist with two fingers. Scroll the page outside the map. Tap the compass to go back to the starting view. Tap a camera to see that cam.</div>';}
     const um=st&&st.unmapped;
     $("mapSub").textContent=NAME[id];
     $("mapInfo").innerHTML=areaHtml+'<div class="'+(focus!=null?"muted":"big")+'">'+esc(NAME[id])+' · '+head+'</div>'+(sub&&focus==null?'<div>'+sub+'</div>':"")+
