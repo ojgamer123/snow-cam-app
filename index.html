@@ -723,7 +723,7 @@ const TrailMap=(()=>{
   const NAME=Object.fromEntries(R.map(r=>[r.id,r.n]));
   const OSMA='&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors';
   let map,idx,ready,cur=null,data=null,focus=null,pinEls=[],labEls=[],camEls=[],hoverId=null;
-  let home=null,dirty=false;const cache={}; // home: where the compass returns to; dirty: the user moved the map themselves
+  let dirty=false;const cache={}; // dirty: the user moved the map themselves
   const fmtD=d=>new Date(d+"T12:00:00").toLocaleDateString("en-US",{month:"short",day:"numeric"});
   const empty={type:"FeatureCollection",features:[]};
   function isOpen(id){const s=idx[id]&&idx[id].s,c=CONDITIONS.resorts[id];if(s)return s.closed?false:(s.open>0||!!(s.countOnly&&s.countOnly[0]));return !!(c&&c.s==="open")}
@@ -769,6 +769,7 @@ const TrailMap=(()=>{
       },{passive:false});
       map.getContainer().addEventListener("click",e=>{const c=e.target.closest(".maplibregl-ctrl-compass");if(!c||!data)return;e.stopPropagation();e.preventDefault();compass()},true);
       ["dragstart","rotatestart","pitchstart","zoomstart"].forEach(t=>map.on(t,e=>{if(e.originalEvent)dirty=true}));
+      let ft=0;map.on("moveend",()=>{clearTimeout(ft);ft=setTimeout(follow,150)});
       map.addControl({onAdd(){const g=document.createElement("div");g.className="maplibregl-ctrl maplibregl-ctrl-group rot";
         g.innerHTML='<button type="button" aria-label="Turn left" title="Turn left">↺</button><button type="button" aria-label="Turn right" title="Turn right">↻</button>';
         const [l,r]=g.querySelectorAll("button");l.onclick=()=>{dirty=!!data;map.easeTo({bearing:map.getBearing()-45,duration:600})};r.onclick=()=>{dirty=!!data;map.easeTo({bearing:map.getBearing()+45,duration:600})};return g},onRemove(){}},"bottom-left");
@@ -850,18 +851,18 @@ const TrailMap=(()=>{
     labEls.forEach((m,i)=>m.getElement().hidden=i===focus);
   }
   function side(i){
-    focus=null;cur.side=i;dirty=false;home=i===-2?null:{side:i};if(pop){pop.remove();pop=null}
+    focus=null;cur.side=i;dirty=false;if(pop){pop.remove();pop=null}
     if(i===-2){fly(data.bbox,data.view.br,0)}else{const v=i>=0&&data.sides?data.sides[i]:data.view;fly(v.b,v.br)}
     mark();info();
   }
   function area(i){
-    focus=i;dirty=false;home={area:i};const a=data.areas[i];fly(a.b,a.br,50);mark();info();showPop(i);
+    focus=i;dirty=false;const a=data.areas[i];fly(a.b,a.br,50);mark();info();showPop(i);
   }
   async function resort(id){
     cur={id,side:-2};$("mapPick").value=id;$("mapAll").hidden=false;
     const d=cache[id]||(cache[id]=await fetch("runs/"+id+".json").then(r=>r.json()));
     if(!cur||cur.id!==id)return;
-    data=d;focus=null;cur.side=-2;home=null;dirty=false;if(pop){pop.remove();pop=null}
+    data=d;focus=null;cur.side=-2;dirty=false;if(pop){pop.remove();pop=null}
     pinEls.forEach(m=>m.remove());clearLabels();setBase(true);
 
     map.getSource("runs").setData({type:"FeatureCollection",features:d.runs.map(x=>({type:"Feature",properties:{n:x.n||"",d:x.d||"",o:x.o?1:0,a:x.a?1:0,ar:x.ar??-1},geometry:x.a?{type:"Polygon",coordinates:[x.g]}:{type:"LineString",coordinates:x.g}}))});
@@ -887,19 +888,19 @@ const TrailMap=(()=>{
     let best=null,bd=1e9;ar.forEach((a,i)=>{const d=Math.hypot((a.c[0]-p[0])*Math.cos(p[1]*Math.PI/180),a.c[1]-p[1]);if(d<bd){bd=d;best=i}});
     return bd<.015?best:null;
   }
+  // Compass: go back to the highlighted view (Aerial / Front Side / Back Bowls ...), base at the bottom.
   function compass(){
     if(pop){pop.remove();pop=null}
-    if(dirty){
-      dirty=false;const c=map.getCenter(),i=areaAt(c);
-      if(i!=null){home={flat:i};focus=i;const a=data.areas[i];fly(a.b,a.br,0);mark();info();return}
-      const z=map.getZoom(),k=111320*Math.cos(c.lat*Math.PI/180),half=Math.pow(2,13-z)*1500;
-      home={pt:[c.lng,c.lat],h:half};
-    }
-    if(!home){side(-2);return}
-    if(home.side!=null){const v=data.sides?data.sides[home.side]:data.view;focus=null;cur.side=home.side;fly(v.b,v.br);mark();info();return}
-    if(home.area!=null){focus=home.area;const a=data.areas[home.area];fly(a.b,a.br,50);mark();info();showPop(home.area);return}
-    if(home.flat!=null){focus=home.flat;const a=data.areas[home.flat];fly(a.b,a.br,0);mark();info();return}
-    if(home.pt){const c=home.pt,k=111320*Math.cos(c[1]*Math.PI/180),dx=home.h/k,dy=home.h/110540;focus=null;fly([c[0]-dx,c[1]-dy,c[0]+dx,c[1]+dy],data.view.br,0);mark();info()}
+    if(focus!=null&&!dirty){area(focus);return}
+    side(cur.side);
+  }
+  // While the user moves around, highlight the side they are now looking at
+  function follow(){
+    if(!data||!dirty)return;
+    const i=areaAt(map.getCenter());let ch=false;
+    if(focus!=null){focus=null;ch=true;if(pop){pop.remove();pop=null}}
+    if(i!=null&&data.sides&&data.areas[i].s!=null&&cur.side!==data.areas[i].s){cur.side=data.areas[i].s;ch=true}
+    if(ch){mark();info()}
   }
   /* Area stats: official numbers (open, groomed, open since, terrain) plus our own best-snow estimate */
   const DIRS=["north","northeast","east","southeast","south","southwest","west","northwest"];
@@ -969,7 +970,7 @@ const TrailMap=(()=>{
       const bi=bestArea();
       areaHtml='<div class="stats-card"><div class="big">Areas at '+esc(NAME[id])+'</div>'+(bi!=null?'<div class="best">Best snow today (our estimate): <button type="button" class="linkish" data-area="'+bi+'">'+esc(d.areas[bi].n)+'</button></div>':'')+
         '<table class="area-tbl"><thead><tr><th>Area</th><th>Open</th><th>Groomed</th><th>Faces</th></tr></thead><tbody>'+d.areas.map((a,i)=>{const s2=areaStats(i);return '<tr><td><button type="button" class="linkish" data-area="'+i+'">'+esc(a.n)+'</button></td><td class="n">'+(st&&!st.countOnly&&!st.closed?s2.open.length+'/'+s2.runs.length:'–')+'</td><td class="n">'+(st&&st.groomed!=null?s2.groomed:'–')+'</td><td>'+s2.dir+'</td></tr>'}).join("")+'</tbody></table></div>';
-      areaHtml+='<div class="muted">Drag to look around. Tap a named area (like '+esc(d.areas[d.areas.length>1?1:0].n)+') for a 3D close-up'+(d.sides?', or pick a side above to look up the mountain from its base':', or tap 3D view')+'. Use + and − to zoom. On a trackpad, swipe two fingers left or right to turn and up or down (or pinch) to zoom; a mouse wheel zooms too. You can also right-click and drag or use ↺ ↻ to turn; on a phone, twist with two fingers. Scroll the page outside the map. Tap the compass to go back to the starting view. Tap a camera to see that cam.</div>';}
+      areaHtml+='<div class="muted">Drag to look around. Tap a named area (like '+esc(d.areas[d.areas.length>1?1:0].n)+') for a 3D close-up'+(d.sides?', or pick a side above to look up the mountain from its base':', or tap 3D view')+'. Use + and − to zoom. On a trackpad, swipe two fingers left or right to turn and up or down (or pinch) to zoom; a mouse wheel zooms too. You can also right-click and drag or use ↺ ↻ to turn; on a phone, twist with two fingers. Scroll the page outside the map. The highlighted button above the map follows you as you move; tap the compass to go back to that view. Tap a camera to see that cam.</div>';}
     const um=st&&st.unmapped;
     $("mapSub").textContent=NAME[id];
     $("mapInfo").innerHTML=areaHtml+'<div class="'+(focus!=null?"muted":"big")+'">'+esc(NAME[id])+' · '+head+'</div>'+(sub&&focus==null?'<div>'+sub+'</div>':"")+
