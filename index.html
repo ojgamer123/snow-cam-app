@@ -722,7 +722,8 @@ const TrailMap=(()=>{
   const DIFF={novice:"Beginner",easy:"Easy",intermediate:"Intermediate",advanced:"Advanced",expert:"Expert",freeride:"Expert (off-piste)",extreme:"Extreme"};
   const NAME=Object.fromEntries(R.map(r=>[r.id,r.n]));
   const OSMA='&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors';
-  let map,idx,ready,cur=null,data=null,focus=null,pinEls=[],labEls=[],camEls=[],hoverId=null;const cache={};
+  let map,idx,ready,cur=null,data=null,focus=null,pinEls=[],labEls=[],camEls=[],hoverId=null;
+  let home=null,dirty=false;const cache={}; // home: where the compass returns to; dirty: the user moved the map themselves
   const fmtD=d=>new Date(d+"T12:00:00").toLocaleDateString("en-US",{month:"short",day:"numeric"});
   const empty={type:"FeatureCollection",features:[]};
   function isOpen(id){const s=idx[id]&&idx[id].s,c=CONDITIONS.resorts[id];if(s)return s.closed?false:(s.open>0||!!(s.countOnly&&s.countOnly[0]));return !!(c&&c.s==="open")}
@@ -759,16 +760,18 @@ const TrailMap=(()=>{
       map.addControl(new maplibregl.NavigationControl({visualizePitch:true}),"bottom-left");
       // trackpad: two-finger swipe left/right turns the map; up/down or pinch zooms (mouse wheel zooms too)
       map.getContainer().addEventListener("wheel",e=>{
+        if(data)dirty=true;
         if(e.ctrlKey){e.preventDefault();anim++;const r=map.getCanvas().getBoundingClientRect();
           map.zoomTo(Math.max(map.getMinZoom(),Math.min(map.getMaxZoom(),map.getZoom()-e.deltaY*.012)),{duration:0,around:map.unproject([e.clientX-r.left,e.clientY-r.top])});return}
         if(Math.abs(e.deltaX)>Math.abs(e.deltaY)*1.2){e.preventDefault();anim++;map.setBearing(map.getBearing()+e.deltaX*.35);return}
         if(e.deltaY){e.preventDefault();anim++;const r=map.getCanvas().getBoundingClientRect(),k=e.deltaMode===1?.15:.004;
           map.zoomTo(Math.max(map.getMinZoom(),Math.min(map.getMaxZoom(),map.getZoom()-e.deltaY*k)),{duration:0,around:map.unproject([e.clientX-r.left,e.clientY-r.top])})}
       },{passive:false});
-      map.getContainer().addEventListener("click",e=>{const c=e.target.closest(".maplibregl-ctrl-compass");if(!c||!data)return;e.stopPropagation();e.preventDefault();side(-2)},true);
+      map.getContainer().addEventListener("click",e=>{const c=e.target.closest(".maplibregl-ctrl-compass");if(!c||!data)return;e.stopPropagation();e.preventDefault();compass()},true);
+      ["dragstart","rotatestart","pitchstart","zoomstart"].forEach(t=>map.on(t,e=>{if(e.originalEvent)dirty=true}));
       map.addControl({onAdd(){const g=document.createElement("div");g.className="maplibregl-ctrl maplibregl-ctrl-group rot";
         g.innerHTML='<button type="button" aria-label="Turn left" title="Turn left">↺</button><button type="button" aria-label="Turn right" title="Turn right">↻</button>';
-        const [l,r]=g.querySelectorAll("button");l.onclick=()=>map.easeTo({bearing:map.getBearing()-45,duration:600});r.onclick=()=>map.easeTo({bearing:map.getBearing()+45,duration:600});return g},onRemove(){}},"bottom-left");
+        const [l,r]=g.querySelectorAll("button");l.onclick=()=>{dirty=!!data;map.easeTo({bearing:map.getBearing()-45,duration:600})};r.onclick=()=>{dirty=!!data;map.easeTo({bearing:map.getBearing()+45,duration:600})};return g},onRemove(){}},"bottom-left");
       await new Promise(r=>map.once("load",r));
       const ids=Object.keys(idx).filter(id=>NAME[id]).sort((a,b)=>NAME[a].localeCompare(NAME[b]));
       $("mapPick").insertAdjacentHTML("beforeend",ids.map(id=>'<option value="'+id+'">'+esc(NAME[id])+'</option>').join(""));
@@ -847,18 +850,18 @@ const TrailMap=(()=>{
     labEls.forEach((m,i)=>m.getElement().hidden=i===focus);
   }
   function side(i){
-    focus=null;cur.side=i;if(pop){pop.remove();pop=null}
+    focus=null;cur.side=i;dirty=false;home=i===-2?null:{side:i};if(pop){pop.remove();pop=null}
     if(i===-2){fly(data.bbox,data.view.br,0)}else{const v=i>=0&&data.sides?data.sides[i]:data.view;fly(v.b,v.br)}
     mark();info();
   }
   function area(i){
-    focus=i;const a=data.areas[i];fly(a.b,a.br,50);mark();info();showPop(i);
+    focus=i;dirty=false;home={area:i};const a=data.areas[i];fly(a.b,a.br,50);mark();info();showPop(i);
   }
   async function resort(id){
     cur={id,side:-2};$("mapPick").value=id;$("mapAll").hidden=false;
     const d=cache[id]||(cache[id]=await fetch("runs/"+id+".json").then(r=>r.json()));
     if(!cur||cur.id!==id)return;
-    data=d;focus=null;cur.side=-2;if(pop){pop.remove();pop=null}
+    data=d;focus=null;cur.side=-2;home=null;dirty=false;if(pop){pop.remove();pop=null}
     pinEls.forEach(m=>m.remove());clearLabels();setBase(true);
 
     map.getSource("runs").setData({type:"FeatureCollection",features:d.runs.map(x=>({type:"Feature",properties:{n:x.n||"",d:x.d||"",o:x.o?1:0,a:x.a?1:0,ar:x.ar??-1},geometry:x.a?{type:"Polygon",coordinates:[x.g]}:{type:"LineString",coordinates:x.g}}))});
@@ -874,6 +877,29 @@ const TrailMap=(()=>{
       return new maplibregl.Marker({element:b}).setLngLat(c.ll).addTo(map)});
     labEls=ar.map((a,i)=>{const b=document.createElement("button");b.type="button";b.className="area-lab";b.textContent=a.n;b.onclick=e=>{e.stopPropagation();area(i)};return new maplibregl.Marker({element:b}).setLngLat(a.c).addTo(map)});
     sides();mark();fly(d.bbox,d.view.br,0);info();
+  }
+  // Compass: face uphill again (base at the bottom). If the user moved the map themselves, recentre on the
+  // area they are looking at; otherwise go back to the last chosen view (area, side, or the starting aerial view).
+  function areaAt(ll){
+    const ar=data.areas||[];if(!ar.length)return null;
+    const inside=(p,h)=>{let c=false;for(let i=0,j=h.length-1;i<h.length;j=i++){const[xi,yi]=h[i],[xj,yj]=h[j];if((yi>p[1])!==(yj>p[1])&&p[0]<(xj-xi)*(p[1]-yi)/(yj-yi)+xi)c=!c}return c};
+    const p=[ll.lng,ll.lat],hit=ar.findIndex(a=>inside(p,a.h));if(hit>=0)return hit;
+    let best=null,bd=1e9;ar.forEach((a,i)=>{const d=Math.hypot((a.c[0]-p[0])*Math.cos(p[1]*Math.PI/180),a.c[1]-p[1]);if(d<bd){bd=d;best=i}});
+    return bd<.015?best:null;
+  }
+  function compass(){
+    if(pop){pop.remove();pop=null}
+    if(dirty){
+      dirty=false;const c=map.getCenter(),i=areaAt(c);
+      if(i!=null){home={flat:i};focus=i;const a=data.areas[i];fly(a.b,a.br,0);mark();info();return}
+      const z=map.getZoom(),k=111320*Math.cos(c.lat*Math.PI/180),half=Math.pow(2,13-z)*1500;
+      home={pt:[c.lng,c.lat],h:half};
+    }
+    if(!home){side(-2);return}
+    if(home.side!=null){const v=data.sides?data.sides[home.side]:data.view;focus=null;cur.side=home.side;fly(v.b,v.br);mark();info();return}
+    if(home.area!=null){focus=home.area;const a=data.areas[home.area];fly(a.b,a.br,50);mark();info();showPop(home.area);return}
+    if(home.flat!=null){focus=home.flat;const a=data.areas[home.flat];fly(a.b,a.br,0);mark();info();return}
+    if(home.pt){const c=home.pt,k=111320*Math.cos(c[1]*Math.PI/180),dx=home.h/k,dy=home.h/110540;focus=null;fly([c[0]-dx,c[1]-dy,c[0]+dx,c[1]+dy],data.view.br,0);mark();info()}
   }
   /* Area stats: official numbers (open, groomed, open since, terrain) plus our own best-snow estimate */
   const DIRS=["north","northeast","east","southeast","south","southwest","west","northwest"];
