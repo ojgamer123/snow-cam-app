@@ -756,7 +756,7 @@ const TrailMap=(()=>{
     return ready=(async()=>{
       if(!window.maplibregl){$("mapInfo").innerHTML='<div>The map could not load. Check your connection and refresh the page.</div>';return false}
       idx=await fetch("runs/index.json").then(r=>r.json());
-      map=new maplibregl.Map({container:"tmap",style:style(),center:[-106.2,39.1],zoom:6.3,maxZoom:17,maxPitch:70,scrollZoom:false,centerClampedToGround:false,attributionControl:{compact:true}});
+      map=new maplibregl.Map({container:"tmap",style:style(),center:[-106.2,39.1],zoom:6.3,maxZoom:17,maxPitch:85,scrollZoom:false,boxZoom:false,centerClampedToGround:false,attributionControl:{compact:true}});
       map.addControl(new maplibregl.NavigationControl({visualizePitch:true}),"bottom-left");
       // trackpad: two-finger swipe left/right turns the map; up/down or pinch zooms (mouse wheel zooms too)
       map.getContainer().addEventListener("wheel",e=>{
@@ -767,6 +767,30 @@ const TrailMap=(()=>{
         if(e.deltaY){e.preventDefault();anim++;const r=map.getCanvas().getBoundingClientRect(),k=e.deltaMode===1?.15:.004;
           map.zoomTo(Math.max(map.getMinZoom(),Math.min(map.getMaxZoom(),map.getZoom()-e.deltaY*k)),{duration:0,around:map.unproject([e.clientX-r.left,e.clientY-r.top])})}
       },{passive:false});
+      // mouse: hold Shift (or Alt/Option) and left-drag to turn (left/right) and tilt (up/down); right-drag does the same
+      let tilting=false;
+      const tiltStart=e=>{
+        if(e.button!==0||e.pointerType==="touch"||!(e.shiftKey||e.altKey)||!e.target.closest(".maplibregl-canvas-container"))return;
+        e.preventDefault();e.stopPropagation();if(e.type==="mousedown"||tilting)return;
+        tilting=true;anim++;if(data)dirty=true;
+        let x=e.clientX,y=e.clientY;
+        const mv=ev=>{ev.stopPropagation();map.jumpTo({bearing:map.getBearing()+(ev.clientX-x)*.5,pitch:Math.max(0,Math.min(map.getMaxPitch(),map.getPitch()-(ev.clientY-y)*.4))});x=ev.clientX;y=ev.clientY},
+          up=ev=>{ev.stopPropagation();tilting=false;window.removeEventListener("pointermove",mv,true);window.removeEventListener("pointerup",up,true);map.fire("moveend")};
+        window.addEventListener("pointermove",mv,true);window.addEventListener("pointerup",up,true);
+      };
+      map.getContainer().addEventListener("pointerdown",tiltStart,true);
+      // when tilted far over, never let the camera sink into the mountains: back it out until it is above the ground
+      let lifting=false;
+      map.on("move",()=>{
+        if(lifting||!map.getTerrain()||map.getPitch()<45)return;lifting=true;
+        try{for(let i=0;i<30;i++){const c=map.getCenter(),p=map.getPitch()*Math.PI/180,br=map.getBearing()*Math.PI/180,
+            mpp=40075016.686*Math.cos(c.lat*Math.PI/180)/(512*Math.pow(2,map.getZoom())),
+            d=.5/Math.tan((map.getVerticalFieldOfView?map.getVerticalFieldOfView():36.87)*Math.PI/360)*map.getCanvas().clientHeight*mpp,
+            back=d*Math.sin(p),alt=(map.getCenterElevation?map.getCenterElevation():0)+d*Math.cos(p),
+            ll=[c.lng-back*Math.sin(br)/(111320*Math.cos(c.lat*Math.PI/180)),c.lat-back*Math.cos(br)/111320];
+          if(alt>groundEl(ll)+150)break;map.jumpTo({zoom:map.getZoom()-.08})}}finally{lifting=false}
+      });
+      map.getContainer().addEventListener("mousedown",tiltStart,true);
       map.getContainer().addEventListener("click",e=>{const c=e.target.closest(".maplibregl-ctrl-compass");if(!c||!data)return;e.stopPropagation();e.preventDefault();compass()},true);
       ["dragstart","rotatestart","pitchstart","zoomstart"].forEach(t=>map.on(t,e=>{if(e.originalEvent)dirty=true}));
       let ft=0;map.on("moveend",()=>{clearTimeout(ft);ft=setTimeout(follow,150)});
@@ -803,8 +827,9 @@ const TrailMap=(()=>{
     map.setLayoutProperty("hill","visibility",resort?"visible":"none");
     map.setTerrain(resort?{source:"dem",exaggeration:1.35}:null);
   }
-  // keep the map on the resort: after each fly-in, limit panning to the resort (plus where the camera is aiming)
+  // the map used to be locked to the resort after each fly-in; OJ wants free movement, so lock() does nothing now
   function lock(){
+    return;
     if(!data)return;const b=data.bbox,c=map.getCenter(),px=(b[2]-b[0])*.6+.02,py=(b[3]-b[1])*.6+.015;
     map.setMaxBounds([[Math.min(b[0]-px,c.lng-.01),Math.min(b[1]-py,c.lat-.01)],[Math.max(b[2]+px,c.lng+.01),Math.max(b[3]+py,c.lat+.01)]]);
     map.setMinZoom(Math.min(10.5,map.getZoom()-.5));
@@ -970,7 +995,7 @@ const TrailMap=(()=>{
       const bi=bestArea();
       areaHtml='<div class="stats-card"><div class="big">Areas at '+esc(NAME[id])+'</div>'+(bi!=null?'<div class="best">Best snow today (our estimate): <button type="button" class="linkish" data-area="'+bi+'">'+esc(d.areas[bi].n)+'</button></div>':'')+
         '<table class="area-tbl"><thead><tr><th>Area</th><th>Open</th><th>Groomed</th><th>Faces</th></tr></thead><tbody>'+d.areas.map((a,i)=>{const s2=areaStats(i);return '<tr><td><button type="button" class="linkish" data-area="'+i+'">'+esc(a.n)+'</button></td><td class="n">'+(st&&!st.countOnly&&!st.closed?s2.open.length+'/'+s2.runs.length:'–')+'</td><td class="n">'+(st&&st.groomed!=null?s2.groomed:'–')+'</td><td>'+s2.dir+'</td></tr>'}).join("")+'</tbody></table></div>';
-      areaHtml+='<div class="muted">Drag to look around. Tap a named area (like '+esc(d.areas[d.areas.length>1?1:0].n)+') for a 3D close-up'+(d.sides?', or pick a side above to look up the mountain from its base':', or tap 3D view')+'. Use + and − to zoom. On a trackpad, swipe two fingers left or right to turn and up or down (or pinch) to zoom; a mouse wheel zooms too. You can also right-click and drag or use ↺ ↻ to turn; on a phone, twist with two fingers. Scroll the page outside the map. The highlighted button above the map follows you as you move; tap the compass to go back to that view. Tap a camera to see that cam.</div>';}
+      areaHtml+='<div class="muted">Drag to look around. Tap a named area (like '+esc(d.areas[d.areas.length>1?1:0].n)+') for a 3D close-up'+(d.sides?', or pick a side above to look up the mountain from its base':', or tap 3D view')+'. Use + and − to zoom. With a mouse, right-drag (or hold Shift and drag) to turn and tilt the view any way; you can move anywhere, not just around this resort. On a trackpad, swipe two fingers left or right to turn and up or down (or pinch) to zoom; a mouse wheel zooms too. You can also use ↺ ↻ to turn; on a phone, twist with two fingers. Scroll the page outside the map. The highlighted button above the map follows you as you move; tap the compass to go back to that view. Tap a camera to see that cam.</div>';}
     const um=st&&st.unmapped;
     $("mapSub").textContent=NAME[id];
     $("mapInfo").innerHTML=areaHtml+'<div class="'+(focus!=null?"muted":"big")+'">'+esc(NAME[id])+' · '+head+'</div>'+(sub&&focus==null?'<div>'+sub+'</div>':"")+
