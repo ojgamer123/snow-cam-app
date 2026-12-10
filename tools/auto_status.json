@@ -1,6 +1,6 @@
 {
  "winter-park": {
-  "d": "2026-12-08",
+  "d": "2026-12-09",
   "src": "resort feed via mtnpowder.com",
   "n": 172,
   "open": [
@@ -36,43 +36,42 @@
    "Larry Sale",
    "Lower Hughes",
    "Lower Parkway",
+   "March Hare Upper",
    "Parkway",
    "Porcupine",
    "Sorensen Park",
-   "Turnpike",
-   "Turnpike - Parkway Bypass",
    "Village Way - Parkway Bypass",
    "Village Way - Tunnel to Parkway",
    "Vista Dome",
    "Re-railer"
   ],
   "since": {
-   "Allan Phipps": "2026-12-08",
-   "Bill Wilsons Way": "2026-12-08",
-   "Bobcat": "2026-12-08",
-   "Cranmer": "2026-12-08",
+   "Allan Phipps": "2026-12-09",
+   "Bill Wilsons Way": "2026-12-09",
+   "Bobcat": "2026-12-09",
+   "Cranmer": "2026-12-09",
    "Dormouse": "2026-12-08",
-   "Larry Sale": "2026-12-08",
-   "Lower Hughes": "2026-12-08",
-   "Lower Parkway": "2026-12-08",
-   "March Hare Upper": "2026-12-08",
+   "Larry Sale": "2026-12-09",
+   "Lower Hughes": "2026-12-09",
+   "Lower Parkway": "2026-12-09",
+   "March Hare Upper": "2026-12-09",
    "Marmot Flats": "2026-12-08",
-   "Parkway": "2026-12-08",
-   "Porcupine": "2026-12-08",
-   "Sorensen Park": "2026-12-08",
-   "Turnpike": "2026-12-08",
-   "Turnpike - Parkway Bypass": "2026-12-08",
+   "Parkway": "2026-12-09",
+   "Porcupine": "2026-12-09",
+   "Sorensen Park": "2026-12-09",
+   "Turnpike": "2026-12-09",
+   "Turnpike - Parkway Bypass": "2026-12-09",
    "Village Way - Mountain Road": "2026-12-08",
-   "Village Way - Parkway Bypass": "2026-12-08",
+   "Village Way - Parkway Bypass": "2026-12-09",
    "Village Way - Switchyard to Mountain Road": "2026-12-08",
-   "Village Way - Tunnel to Parkway": "2026-12-08",
-   "Vista Dome": "2026-12-08",
-   "Re-railer": "2026-12-08"
+   "Village Way - Tunnel to Parkway": "2026-12-09",
+   "Vista Dome": "2026-12-09",
+   "Re-railer": "2026-12-09"
   },
   "f": {}
  },
  "steamboat": {
-  "d": "2026-12-08",
+  "d": "2026-12-09",
   "src": "resort feed via mtnpowder.com",
   "n": 198,
   "open": [
@@ -82,8 +81,12 @@
    "Lower High Noon",
    "Right-O-Way",
    "Rough Rider",
+   "Rowel",
    "Spike",
    "Spur Run",
+   "Sundial",
+   "Tomahawk",
+   "Tomahawk Face",
    "Tower"
   ],
   "part": [
@@ -96,8 +99,12 @@
    "Lower High Noon",
    "Right-O-Way",
    "Rough Rider",
+   "Rowel",
    "Spike",
    "Spur Run",
+   "Sundial",
+   "Tomahawk",
+   "Tomahawk Face",
    "Tower",
    "Yoo Hoo"
   ],
@@ -108,8 +115,12 @@
    "Lower High Noon": "2026-12-03",
    "Right-O-Way": "2026-11-30",
    "Rough Rider": "2026-12-03",
+   "Rowel": "2026-12-09",
    "Spike": "2026-11-30",
    "Spur Run": "2026-12-07",
+   "Sundial": "2026-12-09",
+   "Tomahawk": "2026-12-09",
+   "Tomahawk Face": "2026-12-09",
    "Tower": "2026-12-07",
    "Yoo Hoo": "2026-11-30"
   },
@@ -132,10 +143,22 @@
    "Rough Rider": [
     "snowmaking"
    ],
+   "Rowel": [
+    "snowmaking"
+   ],
    "Spike": [
     "snowmaking"
    ],
    "Spur Run": [
+    "snowmaking"
+   ],
+   "Sundial": [
+    "snowmaking"
+   ],
+   "Tomahawk": [
+    "snowmaking"
+   ],
+   "Tomahawk Face": [
     "snowmaking"
    ],
    "Tower": [
@@ -147,7 +170,7 @@
   }
  },
  "a-basin": {
-  "d": "2026-12-08",
+  "d": "2026-12-09",
   "src": "resort feed via mtnpowder.com",
   "n": 155,
   "open": [
@@ -184,7 +207,7 @@
   "f": {}
  },
  "copper": {
-  "d": "2026-12-08",
+  "d": "2026-12-09",
   "src": "coppercolorado.com data feed",
   "n": 167,
   "open": [
@@ -202,7 +225,9 @@
    "Vein Glory (U)",
    "Vein Glory (L)",
    "Woodwinds Traverse",
-   "High Point"
+   "High Point",
+   "Roundabout (L)",
+   "Miner’s Progression Park on Roundabout"
   ],
   "part": [],
   "gr": [
@@ -219,13 +244,20 @@
    "Loverly",
    "Vein Glory (U)",
    "Vein Glory (L)",
-   "High Point"
+   "Woodwinds Traverse",
+   "High Point",
+   "Roundabout (L)",
+   "Miner’s Progression Park on Roundabout"
   ],
   "since": {},
-  "f": {}
+  "f": {
+   "Miner’s Progression Park on Roundabout": [
+    "park"
+   ]
+  }
  },
  "eldora": {
-  "d": "2026-12-08",
+  "d": "2026-12-09",
   "src": "eldora.com data feed",
   "n": 63,
   "open": [
