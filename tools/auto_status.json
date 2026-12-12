@@ -1,12 +1,13 @@
 {
  "winter-park": {
-  "d": "2026-12-11",
+  "d": "2026-12-12",
   "src": "resort feed via mtnpowder.com",
   "n": 172,
   "open": [
    "Allan Phipps",
    "Bill Wilsons Way",
    "Bobcat",
+   "Cranmer",
    "Dormouse",
    "Easy Way",
    "Jack Kendrick",
@@ -24,10 +25,11 @@
    "Village Way - Switchyard to Mountain Road",
    "Village Way - Tunnel to Parkway",
    "Vista Dome",
+   "White Rabbit",
+   "White Rabbit Lower",
    "Re-railer"
   ],
   "part": [
-   "Cranmer",
    "Sorensen Park"
   ],
   "gr": [
@@ -39,9 +41,11 @@
    "Larry Sale",
    "Lower Hughes",
    "Lower Parkway",
+   "Marmot Flats",
    "Parkway",
    "Porcupine",
    "Sorensen Park",
+   "Turnpike",
    "Turnpike - Parkway Bypass",
    "Village Way - Parkway Bypass",
    "Village Way - Tunnel to Parkway",
@@ -49,34 +53,36 @@
    "Re-railer"
   ],
   "since": {
-   "Allan Phipps": "2026-12-10",
-   "Bill Wilsons Way": "2026-12-10",
-   "Bobcat": "2026-12-10",
-   "Cranmer": "2026-12-10",
-   "Dormouse": "2026-12-10",
-   "Easy Way": "2026-12-10",
-   "Jack Kendrick": "2026-12-10",
-   "Larry Sale": "2026-12-10",
-   "Lower Hughes": "2026-12-10",
-   "Lower Parkway": "2026-12-10",
-   "March Hare Upper": "2026-12-10",
-   "Marmot Flats": "2026-12-10",
-   "Parkway": "2026-12-10",
-   "Porcupine": "2026-12-10",
-   "Sorensen Park": "2026-12-10",
-   "Turnpike": "2026-12-10",
-   "Turnpike - Parkway Bypass": "2026-12-10",
-   "Village Way - Mountain Road": "2026-12-10",
-   "Village Way - Parkway Bypass": "2026-12-10",
-   "Village Way - Switchyard to Mountain Road": "2026-12-10",
-   "Village Way - Tunnel to Parkway": "2026-12-10",
-   "Vista Dome": "2026-12-10",
-   "Re-railer": "2026-12-10"
+   "Allan Phipps": "2026-12-11",
+   "Bill Wilsons Way": "2026-12-11",
+   "Bobcat": "2026-12-11",
+   "Cranmer": "2026-12-11",
+   "Dormouse": "2026-12-11",
+   "Easy Way": "2026-12-11",
+   "Jack Kendrick": "2026-12-11",
+   "Larry Sale": "2026-12-11",
+   "Lower Hughes": "2026-12-11",
+   "Lower Parkway": "2026-12-11",
+   "March Hare Upper": "2026-12-11",
+   "Marmot Flats": "2026-12-11",
+   "Parkway": "2026-12-11",
+   "Porcupine": "2026-12-11",
+   "Sorensen Park": "2026-12-11",
+   "Turnpike": "2026-12-11",
+   "Turnpike - Parkway Bypass": "2026-12-11",
+   "Village Way - Mountain Road": "2026-12-11",
+   "Village Way - Parkway Bypass": "2026-12-11",
+   "Village Way - Switchyard to Mountain Road": "2026-12-11",
+   "Village Way - Tunnel to Parkway": "2026-12-11",
+   "Vista Dome": "2026-12-11",
+   "White Rabbit": "2026-12-11",
+   "White Rabbit Lower": "2026-12-11",
+   "Re-railer": "2026-12-11"
   },
   "f": {}
  },
  "steamboat": {
-  "d": "2026-12-11",
+  "d": "2026-12-12",
   "src": "resort feed via mtnpowder.com",
   "n": 198,
   "open": [
@@ -175,7 +181,7 @@
   }
  },
  "a-basin": {
-  "d": "2026-12-11",
+  "d": "2026-12-12",
   "src": "resort feed via mtnpowder.com",
   "n": 155,
   "open": [
@@ -201,20 +207,20 @@
    "Pika Place"
   ],
   "since": {
-   "Dercum's Gulch": "2026-12-07",
-   "High Noon": "2026-11-27",
-   "Lenawee Face": "2026-11-27",
-   "Ramrod": "2026-12-10",
-   "Sundance": "2026-12-07",
-   "Upper Chisholm Trail": "2026-12-07",
-   "Wrangler": "2026-12-07",
-   "Molly Hogan": "2026-11-27",
-   "Pika Place": "2026-11-27"
+   "Dercum's Gulch": "2026-12-11",
+   "High Noon": "2026-12-11",
+   "Lenawee Face": "2026-12-11",
+   "Ramrod": "2026-12-11",
+   "Sundance": "2026-12-11",
+   "Upper Chisholm Trail": "2026-12-11",
+   "Wrangler": "2026-12-11",
+   "Molly Hogan": "2026-12-11",
+   "Pika Place": "2026-12-11"
   },
   "f": {}
  },
  "copper": {
-  "d": "2026-12-11",
+  "d": "2026-12-12",
   "src": "coppercolorado.com data feed",
   "n": 167,
   "open": [
@@ -266,7 +272,7 @@
   }
  },
  "eldora": {
-  "d": "2026-12-11",
+  "d": "2026-12-12",
   "src": "eldora.com data feed",
   "n": 63,
   "open": [
@@ -274,6 +280,7 @@
    "Klondike",
    "International",
    "Hornblower",
+   "Ryder's",
    "Crewcut",
    "Uncle Bob's",
    "Sunkid",
@@ -288,6 +295,7 @@
    "Klondike",
    "International",
    "Hornblower",
+   "Ryder's",
    "Crewcut",
    "Uncle Bob's",
    "Sunkid",
