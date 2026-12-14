@@ -1,6 +1,6 @@
 {
  "winter-park": {
-  "d": "2026-12-12",
+  "d": "2026-12-13",
   "src": "resort feed via mtnpowder.com",
   "n": 172,
   "open": [
@@ -43,6 +43,7 @@
    "Larry Sale",
    "Lower Hughes",
    "Lower Parkway",
+   "March Hare Upper",
    "Marmot Flats",
    "Parkway",
    "Porcupine",
@@ -54,62 +55,66 @@
    "Village Way - Parkway Bypass",
    "Village Way - Tunnel to Parkway",
    "Vista Dome",
-   "White Rabbit",
-   "White Rabbit Lower",
    "Re-railer"
   ],
   "since": {
-   "Allan Phipps": "2026-12-12",
-   "Bill Wilsons Way": "2026-12-12",
-   "Bobcat": "2026-12-12",
-   "Cranmer": "2026-12-12",
-   "Dormouse": "2026-12-12",
-   "Easy Way": "2026-12-12",
-   "Jack Kendrick": "2026-12-12",
-   "Larry Sale": "2026-12-12",
-   "Lower Hughes": "2026-12-12",
-   "Lower Parkway": "2026-12-12",
-   "March Hare Upper": "2026-12-12",
-   "Marmot Flats": "2026-12-12",
-   "Parkway": "2026-12-12",
-   "Porcupine": "2026-12-12",
-   "Sorensen Park": "2026-12-12",
-   "Turnpike": "2026-12-12",
-   "Turnpike - Parkway Bypass": "2026-12-12",
-   "Tweedle Dee": "2026-12-12",
-   "Village Way - Mountain Road": "2026-12-12",
-   "Village Way - Parkway Bypass": "2026-12-12",
-   "Village Way - Switchyard to Mountain Road": "2026-12-12",
-   "Village Way - Tunnel to Parkway": "2026-12-12",
-   "Vista Dome": "2026-12-12",
-   "White Rabbit": "2026-12-12",
-   "White Rabbit Lower": "2026-12-12",
-   "Re-railer": "2026-12-12"
+   "Allan Phipps": "2026-12-13",
+   "Bill Wilsons Way": "2026-12-13",
+   "Bobcat": "2026-12-13",
+   "Cranmer": "2026-12-13",
+   "Dormouse": "2026-12-13",
+   "Easy Way": "2026-12-13",
+   "Jack Kendrick": "2026-12-13",
+   "Larry Sale": "2026-12-13",
+   "Lower Hughes": "2026-12-13",
+   "Lower Parkway": "2026-12-13",
+   "March Hare Upper": "2026-12-13",
+   "Marmot Flats": "2026-12-13",
+   "Parkway": "2026-12-13",
+   "Porcupine": "2026-12-13",
+   "Sorensen Park": "2026-12-13",
+   "Turnpike": "2026-12-13",
+   "Turnpike - Parkway Bypass": "2026-12-13",
+   "Tweedle Dee": "2026-12-13",
+   "Village Way - Mountain Road": "2026-12-13",
+   "Village Way - Parkway Bypass": "2026-12-13",
+   "Village Way - Switchyard to Mountain Road": "2026-12-13",
+   "Village Way - Tunnel to Parkway": "2026-12-13",
+   "Vista Dome": "2026-12-13",
+   "White Rabbit": "2026-12-13",
+   "White Rabbit Lower": "2026-12-13",
+   "Re-railer": "2026-12-13"
   },
   "f": {}
  },
  "steamboat": {
-  "d": "2026-12-12",
+  "d": "2026-12-13",
   "src": "resort feed via mtnpowder.com",
   "n": 198,
   "open": [
    "Arc",
    "Barrows' Bend",
+   "Broadway",
    "Fawn",
    "Flintlock",
    "High Noon",
    "Lower High Noon",
    "One O'Clock",
    "Quickdraw",
+   "Ramrod",
+   "Rendezvous Way",
    "Right-O-Way",
+   "Rolex",
    "Rough Rider",
    "Rowel",
    "Spike",
    "Spur Run",
    "Sundial",
+   "Sunshine Lift Line Upper",
    "Tomahawk",
    "Tomahawk Face",
-   "Tower"
+   "Tower",
+   "West Side"
   ],
   "part": [
    "Yoo Hoo"
@@ -119,6 +124,7 @@
    "Barrows' Bend",
    "High Noon",
    "Lower High Noon",
+   "Rendezvous Way",
    "Right-O-Way",
    "Rough Rider",
    "Rowel",
@@ -131,23 +137,29 @@
    "Yoo Hoo"
   ],
   "since": {
-   "Arc": "2026-12-07",
+   "Arc": "2026-12-13",
    "Barrows' Bend": "2026-12-02",
+   "Broadway": "2026-12-13",
    "Fawn": "2026-12-12",
    "Flintlock": "2026-12-12",
    "High Noon": "2026-11-30",
    "Lower High Noon": "2026-12-03",
    "One O'Clock": "2026-12-12",
    "Quickdraw": "2026-12-12",
+   "Ramrod": "2026-12-13",
+   "Rendezvous Way": "2026-12-13",
    "Right-O-Way": "2026-11-30",
+   "Rolex": "2026-12-13",
    "Rough Rider": "2026-12-03",
    "Rowel": "2026-12-09",
    "Spike": "2026-11-30",
-   "Spur Run": "2026-12-07",
+   "Spur Run": "2026-12-13",
    "Sundial": "2026-12-09",
+   "Sunshine Lift Line Upper": "2026-12-13",
    "Tomahawk": "2026-12-09",
    "Tomahawk Face": "2026-12-09",
-   "Tower": "2026-12-07",
+   "Tower": "2026-12-13",
+   "West Side": "2026-12-13",
    "Yoo Hoo": "2026-11-30"
   },
   "f": {
@@ -196,7 +208,7 @@
   }
  },
  "a-basin": {
-  "d": "2026-12-12",
+  "d": "2026-12-13",
   "src": "resort feed via mtnpowder.com",
   "n": 155,
   "open": [
@@ -233,7 +245,7 @@
   "f": {}
  },
  "copper": {
-  "d": "2026-12-12",
+  "d": "2026-12-13",
   "src": "coppercolorado.com data feed",
   "n": 167,
   "open": [
@@ -255,12 +267,17 @@
    "Kid’s Arena",
    "Vein Glory (U)",
    "Vein Glory (L)",
+   "Coppertone",
    "Minor Matter",
    "Woodwinds Traverse",
    "High Point",
+   "Copperfield",
    "Windsong",
+   "Soliloquy",
    "Roundabout (L)",
-   "Miner’s Progression Park on Roundabout"
+   "Miner’s Progression Park on Roundabout",
+   "Timber Ridge",
+   "Gold Digger"
   ],
   "part": [],
   "gr": [
@@ -282,12 +299,15 @@
    "Kid’s Arena",
    "Vein Glory (U)",
    "Vein Glory (L)",
+   "Coppertone",
    "Minor Matter",
    "Woodwinds Traverse",
    "High Point",
    "Windsong",
+   "Soliloquy",
    "Roundabout (L)",
-   "Miner’s Progression Park on Roundabout"
+   "Miner’s Progression Park on Roundabout",
+   "Timber Ridge"
   ],
   "since": {},
   "f": {
@@ -300,7 +320,7 @@
   }
  },
  "eldora": {
-  "d": "2026-12-12",
+  "d": "2026-12-13",
   "src": "eldora.com data feed",
   "n": 63,
   "open": [
