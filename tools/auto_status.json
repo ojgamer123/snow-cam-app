@@ -16,8 +16,10 @@
    "Lower Parkway",
    "March Hare Upper",
    "Marmot Flats",
+   "Mock Turtle",
    "Parkway",
    "Porcupine",
+   "Rendezvous",
    "Turnpike",
    "Turnpike - Parkway Bypass",
    "Tweedle Dee",
@@ -26,6 +28,7 @@
    "Village Way - Switchyard to Mountain Road",
    "Village Way - Tunnel to Parkway",
    "Vista Dome",
+   "Vista Dome Cutoff",
    "Whistlestop",
    "White Rabbit",
    "White Rabbit Lower",
@@ -39,55 +42,64 @@
    "Bill Wilsons Way",
    "Bobcat",
    "Cranmer",
-   "Dormouse",
-   "Easy Way",
    "Jack Kendrick",
    "Larry Sale",
    "Lower Hughes",
    "Lower Parkway",
    "March Hare Upper",
+   "Mock Turtle",
    "Parkway",
    "Porcupine",
    "Sorensen Park",
    "Turnpike",
+   "Turnpike - Parkway Bypass",
    "Tweedle Dee",
    "Village Way - Mountain Road",
    "Village Way - Parkway Bypass",
    "Village Way - Tunnel to Parkway",
    "Vista Dome",
+   "Whistlestop",
    "White Rabbit",
+   "White Rabbit Lower",
    "Re-railer"
   ],
   "since": {
-   "Allan Phipps": "2026-12-14",
-   "Bill Wilsons Way": "2026-12-14",
-   "Bobcat": "2026-12-14",
-   "Cranmer": "2026-12-14",
-   "Dormouse": "2026-12-14",
-   "Easy Way": "2026-12-14",
-   "Jack Kendrick": "2026-12-14",
-   "Larry Sale": "2026-12-14",
-   "Lower Hughes": "2026-12-14",
-   "Lower Parkway": "2026-12-14",
-   "March Hare Upper": "2026-12-14",
-   "Marmot Flats": "2026-12-14",
-   "Parkway": "2026-12-14",
-   "Porcupine": "2026-12-14",
-   "Sorensen Park": "2026-12-14",
-   "Turnpike": "2026-12-14",
-   "Turnpike - Parkway Bypass": "2026-12-14",
-   "Tweedle Dee": "2026-12-14",
-   "Village Way - Mountain Road": "2026-12-14",
-   "Village Way - Parkway Bypass": "2026-12-14",
-   "Village Way - Switchyard to Mountain Road": "2026-12-14",
-   "Village Way - Tunnel to Parkway": "2026-12-14",
-   "Vista Dome": "2026-12-14",
-   "Whistlestop": "2026-12-14",
-   "White Rabbit": "2026-12-14",
-   "White Rabbit Lower": "2026-12-14",
-   "Re-railer": "2026-12-14"
+   "Allan Phipps": "2026-12-15",
+   "Bill Wilsons Way": "2026-12-15",
+   "Bobcat": "2026-12-15",
+   "Cranmer": "2026-12-15",
+   "Dormouse": "2026-12-15",
+   "Easy Way": "2026-12-15",
+   "Jack Kendrick": "2026-12-15",
+   "Larry Sale": "2026-12-15",
+   "Lower Hughes": "2026-12-15",
+   "Lower Parkway": "2026-12-15",
+   "March Hare Upper": "2026-12-15",
+   "Marmot Flats": "2026-12-15",
+   "Mock Turtle": "2026-12-15",
+   "Parkway": "2026-12-15",
+   "Porcupine": "2026-12-15",
+   "Rendezvous": "2026-12-15",
+   "Sorensen Park": "2026-12-15",
+   "Turnpike": "2026-12-15",
+   "Turnpike - Parkway Bypass": "2026-12-15",
+   "Tweedle Dee": "2026-12-15",
+   "Village Way - Mountain Road": "2026-12-15",
+   "Village Way - Parkway Bypass": "2026-12-15",
+   "Village Way - Switchyard to Mountain Road": "2026-12-15",
+   "Village Way - Tunnel to Parkway": "2026-12-15",
+   "Vista Dome": "2026-12-15",
+   "Vista Dome Cutoff": "2026-12-15",
+   "Whistlestop": "2026-12-15",
+   "White Rabbit": "2026-12-15",
+   "White Rabbit Lower": "2026-12-15",
+   "Re-railer": "2026-12-15"
   },
-  "f": {}
+  "f": {
+   "Vista Dome Cutoff": [
+    "moguls"
+   ]
+  }
  },
  "steamboat": {
   "d": "2026-12-15",
@@ -95,12 +107,16 @@
   "n": 198,
   "open": [
    "Arc",
+   "Baby Powder",
    "Barrows' Bend",
+   "Boulevard",
    "Broadway",
    "Buckshot",
+   "Daybreak",
    "Fawn",
    "Flintlock",
    "High Noon",
+   "Jess' Cut-Off",
    "Lower High Noon",
    "One O'Clock",
    "Quickdraw",
@@ -110,64 +126,112 @@
    "Rolex",
    "Rough Rider",
    "Rowel",
+   "Short Cut",
+   "Sitz",
+   "Sitzback",
+   "Skidaddle",
    "South Peak Flats",
    "Spike",
    "Spur Run",
+   "Stampede",
    "Sundial",
    "Sunshine Lift Line Upper",
+   "Three O'Clock",
    "Tomahawk",
    "Tomahawk Face",
    "Tower",
-   "West Side"
+   "Twilight",
+   "Two O'Clock",
+   "Vogue",
+   "West Side",
+   "Lil' Rodeo Park"
   ],
   "part": [
    "Yoo Hoo"
   ],
   "gr": [
    "Arc",
+   "Baby Powder",
    "Barrows' Bend",
+   "Boulevard",
    "Broadway",
+   "Buckshot",
+   "Daybreak",
+   "Fawn",
+   "Flintlock",
    "High Noon",
+   "Jess' Cut-Off",
    "Lower High Noon",
+   "One O'Clock",
+   "Quickdraw",
+   "Ramrod",
+   "Rendezvous Way",
    "Right-O-Way",
+   "Rolex",
    "Rough Rider",
    "Rowel",
+   "Short Cut",
+   "Sitz",
+   "Sitzback",
+   "Skidaddle",
    "South Peak Flats",
    "Spike",
    "Spur Run",
+   "Stampede",
    "Sundial",
+   "Sunshine Lift Line Upper",
+   "Three O'Clock",
    "Tomahawk",
    "Tomahawk Face",
    "Tower",
-   "Yoo Hoo"
+   "Twilight",
+   "Two O'Clock",
+   "Vogue",
+   "West Side",
+   "Yoo Hoo",
+   "Lil' Rodeo Park"
   ],
   "since": {
    "Arc": "2026-12-13",
+   "Baby Powder": "2026-12-15",
    "Barrows' Bend": "2026-12-02",
+   "Boulevard": "2026-12-15",
    "Broadway": "2026-12-14",
-   "Buckshot": "2026-12-14",
-   "Fawn": "2026-12-12",
-   "Flintlock": "2026-12-12",
+   "Buckshot": "2026-12-15",
+   "Daybreak": "2026-12-15",
+   "Fawn": "2026-12-15",
+   "Flintlock": "2026-12-15",
    "High Noon": "2026-11-30",
+   "Jess' Cut-Off": "2026-12-15",
    "Lower High Noon": "2026-12-03",
-   "One O'Clock": "2026-12-12",
-   "Quickdraw": "2026-12-12",
-   "Ramrod": "2026-12-13",
-   "Rendezvous Way": "2026-12-14",
+   "One O'Clock": "2026-12-15",
+   "Quickdraw": "2026-12-15",
+   "Ramrod": "2026-12-15",
+   "Rendezvous Way": "2026-12-15",
    "Right-O-Way": "2026-11-30",
-   "Rolex": "2026-12-13",
+   "Rolex": "2026-12-15",
    "Rough Rider": "2026-12-03",
    "Rowel": "2026-12-09",
+   "Short Cut": "2026-12-15",
+   "Sitz": "2026-12-15",
+   "Sitzback": "2026-12-15",
+   "Skidaddle": "2026-12-15",
    "South Peak Flats": "2026-12-14",
    "Spike": "2026-11-30",
    "Spur Run": "2026-12-13",
+   "Stampede": "2026-12-15",
    "Sundial": "2026-12-09",
-   "Sunshine Lift Line Upper": "2026-12-13",
+   "Sunshine Lift Line Upper": "2026-12-15",
+   "Three O'Clock": "2026-12-15",
    "Tomahawk": "2026-12-09",
    "Tomahawk Face": "2026-12-09",
    "Tower": "2026-12-13",
-   "West Side": "2026-12-13",
-   "Yoo Hoo": "2026-11-30"
+   "Twilight": "2026-12-15",
+   "Two O'Clock": "2026-12-15",
+   "Vogue": "2026-12-15",
+   "West Side": "2026-12-15",
+   "Yoo Hoo": "2026-11-30",
+   "Lil' Rodeo Park": "2026-12-15"
   },
   "f": {
    "Arc": [
@@ -176,7 +240,13 @@
    "Barrows' Bend": [
     "snowmaking"
    ],
+   "Boulevard": [
+    "snowmaking"
+   ],
    "High Noon": [
+    "snowmaking"
+   ],
+   "Jess' Cut-Off": [
     "snowmaking"
    ],
    "Lower High Noon": [
@@ -191,10 +261,25 @@
    "Rowel": [
     "snowmaking"
    ],
+   "Short Cut": [
+    "snowmaking"
+   ],
+   "Sitz": [
+    "snowmaking"
+   ],
+   "Sitzback": [
+    "snowmaking"
+   ],
+   "Skidaddle": [
+    "snowmaking"
+   ],
    "Spike": [
     "snowmaking"
    ],
    "Spur Run": [
+    "snowmaking"
+   ],
+   "Stampede": [
     "snowmaking"
    ],
    "Sundial": [
@@ -209,7 +294,13 @@
    "Tower": [
     "snowmaking"
    ],
+   "Vogue": [
+    "snowmaking"
+   ],
    "Yoo Hoo": [
+    "snowmaking"
+   ],
+   "Lil' Rodeo Park": [
     "snowmaking"
    ]
   }
@@ -264,23 +355,25 @@
    "EZ Rider/Learning Area",
    "Bouncer (L)",
    "Copperopolis",
+   "Mine Dump",
    "Ptarmigan",
+   "Hallelujah",
    "Rhapsody",
    "Main Vein",
    "Fair Play",
    "Leap Frog (L)",
    "Carefree (U)",
+   "Liberty",
    "Loverly",
    "Kid’s Arena",
    "Vein Glory (U)",
    "Vein Glory (L)",
-   "Easy Feelin'",
    "Coppertone",
-   "I-Dropper",
    "Minor Matter",
+   "Woodwinds",
    "Woodwinds Traverse",
    "High Point",
-   "The Moz",
+   "American Flyer",
    "Copperfield",
    "Windsong",
    "Roundabout (L)",
@@ -315,7 +408,6 @@
    "Windsong",
    "Roundabout (L)",
    "Miner’s Progression Park on Roundabout",
-   "Timber Ridge",
    "Easy Road",
    "Easy Road Traverse"
   ],
